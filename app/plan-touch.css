@@ -1,0 +1,473 @@
+/* Stała pozycja rzutu. Narzędzia i komunikaty nigdy nie przykrywają planu. */
+.planTools {
+  display: contents;
+}
+#expandPlan span,
+#undo span,
+#gestureHelp,
+#inspectPoint {
+  display: none;
+}
+#seriesOpt {
+  margin: 8px 0;
+}
+#viewStrip {
+  position: relative;
+  min-width: 0;
+}
+#viewStrip > button {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 38px;
+  z-index: 1;
+  color: var(--green);
+  background: white;
+}
+#navBefore {
+  left: 1px;
+  border-radius: 11px 0 0;
+  box-shadow: 6px 0 8px #153f4517;
+}
+#navBefore svg {
+  transform: rotate(180deg);
+}
+#navAfter {
+  right: 1px;
+  border-radius: 0 11px 0 0;
+  box-shadow: -6px 0 8px #153f4517;
+}
+@media screen {
+  #workspace #eNav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  #workspace #eNav button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    bottom: 0;
+  }
+  #workspace #eNav .eRight {
+    white-space: nowrap;
+  }
+  #workspace #board {
+    touch-action: none;
+    flex: none;
+    overflow-anchor: none;
+  }
+  #workspace #sheet {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+  }
+  #workspace #mapView {
+    overflow-anchor: none;
+  }
+  #workspace #planStatus {
+    background: white;
+  }
+  #hint:not([hidden]) + .planfoot {
+    display: none;
+  }
+  #workspace #hint {
+    padding: 5px 13px;
+    min-height: 49px;
+    flex-wrap: nowrap;
+    line-height: 1.35;
+  }
+  #workspace #hint .flex {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  #workspace #hint button {
+    padding: 7px 10px;
+    text-decoration: none;
+    min-height: 37px;
+    border-radius: 7px;
+  }
+  #workspace #hint button:not(#cancelTool) {
+    background: #b4f3e3;
+    color: #0c413b;
+  }
+  #workspace #hint #cancelTool {
+    color: white;
+    border: 1px solid #ffffff55;
+  }
+  #expandPlan {
+    color: var(--green);
+    width: 36px;
+    height: 36px;
+    border-radius: 7px;
+    margin-right: 5px;
+  }
+  #expandPlan:hover {
+    background: var(--mint);
+  }
+  body.plan-focus {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body.plan-focus header,
+  body.plan-focus #workspace > :not(#mapView),
+  body.plan-focus .panel {
+    display: none !important;
+  }
+  body.plan-focus #workspace {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  body.plan-focus #workspace #mapView {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 4;
+    border: 0;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+  body.plan-focus #mapView .design {
+    width: 100%;
+    height: 100%;
+  }
+  body.plan-focus #workspace #mapView #board {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 0;
+  }
+  body.plan-focus #workspace #planStatus {
+    flex: 0 0 58px;
+    height: 58px;
+    overflow: auto;
+  }
+  #inspectPoint {
+    flex: none;
+    min-height: 44px;
+    padding: 7px 11px;
+    background: var(--green);
+    color: white;
+    border-radius: 8px;
+  }
+  body.plan-focus #inspectPoint:not([hidden]) {
+    display: flex;
+  }
+  body.plan-focus #units:has(+ #inspectPoint:not([hidden])) {
+    display: none;
+  }
+  body.plan-focus #expandPlan {
+    background: var(--mint);
+    width: auto;
+    padding-inline: 12px;
+  }
+  body.plan-focus #expandPlan span {
+    display: inline;
+  }
+  body.plan-focus #alert {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  #workspace #planStatus .planfoot {
+    min-height: 50px;
+  }
+  #workspace #planStatus #legend {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (min-width: 761px) {
+  #workspace #mapView .panel {
+    contain: size;
+    min-height: 0;
+    overflow: auto;
+  }
+  #workspace #mapView .design {
+    align-self: start;
+  }
+}
+@media screen and (max-width: 760px), screen and (pointer: coarse) {
+  #gestureHelp {
+    display: block;
+    color: var(--sub);
+    font-size: 12px;
+  }
+  #workspace #board {
+    scrollbar-width: none;
+  }
+  #workspace #board::-webkit-scrollbar {
+    display: none;
+  }
+  #workspace .panel .mini,
+  #workspace .tools .mini {
+    min-width: 42px;
+    min-height: 42px;
+  }
+  #workspace .panel input[type='text'],
+  #workspace .panel select {
+    min-height: 44px;
+  }
+  #workspace #eNav button {
+    min-height: 44px;
+  }
+  #workspace .panel .delete {
+    min-width: 46px;
+    min-height: 44px;
+  }
+  #inspectPoint:not([hidden]) {
+    display: flex;
+  }
+  #units:has(+ #inspectPoint:not([hidden])) {
+    display: none;
+  }
+  #workspace #mapView .panel input,
+  #workspace #mapView .panel select,
+  #addOptions select {
+    font-size: 16px;
+  }
+}
+@media screen and (max-width: 760px) {
+  #workspace #mapView .tools {
+    display: contents;
+  }
+  #workspace #mapView .planTools {
+    order: 0;
+    display: flex;
+    gap: 3px;
+    padding: 6px;
+    background: white;
+    border-bottom: 1px solid var(--line);
+    align-items: stretch;
+  }
+  #workspace #mapView .tools .tool {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 51px;
+    gap: 3px;
+    font-size: 11.5px;
+    line-height: 1.16;
+    padding: 4px 0;
+    color: var(--sub);
+    white-space: nowrap;
+  }
+  #workspace #mapView .tools .tool svg {
+    width: 20px;
+    height: 20px;
+  }
+  #workspace #mapView .tools .tool span,
+  #workspace #mapView .tools #expandPlan span {
+    display: inline;
+  }
+  #workspace #mapView .tools .tool[aria-pressed='true'] {
+    color: var(--green);
+    background: var(--mint);
+    box-shadow: inset 0 0 0 1px #b5dfd4;
+    opacity: 1;
+  }
+  #workspace #mapView .tools .tool.wire {
+    color: #8e4a0a;
+  }
+  #workspace #mapView .tools .tool.wire[aria-pressed='true'] {
+    color: white;
+    background: #945104;
+    box-shadow: none;
+  }
+  #workspace #mapView #board {
+    order: 1;
+    height: clamp(245px, 38svh, 460px);
+  }
+  #workspace #mapView #planStatus {
+    order: 2;
+    min-height: 0;
+  }
+  #workspace #mapView .planfoot {
+    flex-wrap: nowrap;
+    min-height: 40px;
+    padding: 6px 11px;
+    font-size: 11.7px;
+  }
+  #workspace #legend {
+    max-height: 47px;
+    overflow-y: auto;
+    gap: 4px 10px;
+  }
+  #workspace #hint {
+    padding: 7px 8px 7px 11px;
+    gap: 6px;
+    min-height: 58px;
+    font-size: 12px;
+  }
+  #workspace #hint button {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  #workspace #hint .flex {
+    gap: 5px;
+  }
+  #workspace #mapView .zoom {
+    order: 3;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 0;
+    padding: 5px 8px;
+    border-top: 1px solid var(--line);
+  }
+  #workspace #mapView .zoom .mini {
+    min-width: 44px;
+    width: 44px !important;
+    height: 44px;
+  }
+  #workspace #mapView .zoom .mini svg {
+    width: 19px;
+    height: 19px;
+  }
+  #workspace #mapView #zoomLabel {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 46px;
+    min-height: 44px;
+  }
+  #workspace #mapView #expandPlan {
+    height: 44px;
+    min-width: 44px;
+    width: auto;
+    background: var(--mint);
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 12px;
+    margin-right: auto;
+  }
+  #workspace #mapView #expandPlan svg {
+    flex: none;
+  }
+  body.plan-focus #workspace #planStatus {
+    flex: 0 0 74px;
+    height: 74px;
+  }
+  body.plan-focus #workspace #planStatus > * {
+    min-height: 100%;
+  }
+  body.plan-focus #alert {
+    bottom: calc(137px + env(safe-area-inset-bottom));
+  }
+}
+@media screen and (max-width: 380px) {
+  #workspace #mapView .planTools {
+    gap: 1px;
+    padding: 5px 3px;
+  }
+  #workspace #mapView .tools .tool {
+    font-size: 10.8px;
+  }
+  #workspace #mapView #expandPlan {
+    font-size: 11.5px;
+    line-height: 1.17;
+    padding: 5px 7px;
+  }
+  #workspace #mapView .zoom {
+    gap: 3px;
+    padding: 4px 6px;
+  }
+  #workspace #hint {
+    font-size: 11.8px;
+    padding: 6px 7px;
+  }
+  #workspace #hint button {
+    padding: 6px 8px;
+  }
+}
+@media screen and (min-width: 530px) and (max-height: 520px) and (orientation: landscape) {
+  body.plan-focus #workspace #mapView .tools {
+    display: flex;
+    padding: 3px 6px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: none;
+  }
+  body.plan-focus #workspace #mapView .planTools {
+    display: flex;
+    gap: 2px;
+    flex: 1;
+    align-items: stretch;
+    padding: 0;
+    border: none;
+  }
+  body.plan-focus #workspace #mapView .planTools .divider {
+    display: none;
+  }
+  body.plan-focus #workspace #mapView .planTools .tool {
+    min-width: 44px;
+    min-height: 45px;
+    padding: 3px 0;
+    flex: 1;
+    gap: 3px;
+    flex-direction: column;
+    font-size: 11px;
+  }
+  body.plan-focus #workspace #mapView .planTools .tool span {
+    display: inline;
+  }
+  body.plan-focus #workspace #mapView .planTools .tool svg {
+    width: 18px;
+    height: 18px;
+  }
+  body.plan-focus #workspace #mapView .zoom {
+    padding: 0;
+    border: 0;
+    gap: 3px;
+  }
+  body.plan-focus #workspace #mapView .zoom button {
+    height: 44px;
+    min-width: 44px;
+    width: auto !important;
+  }
+  body.plan-focus #workspace #mapView .zoom #expandPlan {
+    font-size: 12px;
+    padding: 4px 9px;
+    margin: 0;
+  }
+  body.plan-focus #workspace #planStatus {
+    flex: 0 0 54px;
+    height: 54px;
+  }
+  body.plan-focus #workspace #hint,
+  body.plan-focus #workspace #mapView .planfoot {
+    min-height: 54px;
+    height: 54px;
+    padding: 3px 8px;
+  }
+  body.plan-focus #workspace #hint button {
+    min-height: 44px;
+  }
+  body.plan-focus #alert {
+    bottom: 59px;
+  }
+}
+@media screen and (max-width: 680px) and (min-width: 530px) and (max-height: 520px) and (orientation: landscape) {
+  body.plan-focus #workspace #mapView .tools #expandPlan span {
+    display: none;
+  }
+}
+@media screen and (min-width: 761px) and (max-height: 520px) {
+  #workspace #mapView .tools .tool,
+  #workspace #mapView .zoom button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media print {
+  #viewStrip,
+  #gestureHelp,
+  #inspectPoint {
+    display: none !important;
+  }
+}

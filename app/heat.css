@@ -1,0 +1,82 @@
+#energy .th-parts .en-row {
+  grid-template-columns: 1fr 0.95fr;
+}
+#energy .th-primary {
+  background: var(--en-accent);
+  color: #e9f4ff;
+  border-radius: 12px;
+  padding: 17px 19px;
+  margin: 17px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+#energy .th-primary b {
+  color: #fff;
+  font-size: clamp(23px, 2.1vw, 30px);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+#energy .th-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#energy .th-right > .en-box {
+  height: auto;
+}
+#energy .th-right > div:first-child {
+  flex-grow: 1;
+}
+#energy .th-right [data-annual-out] {
+  margin-top: 11px;
+}
+#energy .th-right .en-actions {
+  margin-top: 14px;
+}
+@media (min-width: 781px) and (max-width: 980px) {
+  #energy .en-heat .en-control > span {
+    font-size: 11px;
+    padding-right: 6px;
+  }
+}
+@media (max-width: 440px) {
+  #energy .th-primary {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  #energy .th-parts .en-row {
+    gap: 9px;
+  }
+  #energy .en-heat .en-field > span {
+    font-size: 12px;
+  }
+  #energy .en-heat .en-control > span {
+    font-size: 11px;
+    padding-right: 6px;
+  }
+}
+@media print {
+  #energy .th-right {
+    gap: 3mm;
+  }
+  #energy .th-primary {
+    border: 1px solid #204b65;
+    color: #204b65;
+    background: #fff;
+    margin: 3mm 0;
+    padding: 2mm;
+  }
+  #energy .th-primary b {
+    font-size: 15pt;
+    color: #204b65;
+  }
+  #energy .en-heat .en-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #energy .en-heat .en-box {
+    height: auto;
+  }
+}

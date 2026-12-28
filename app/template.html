@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<title>InstalPlan • Projekt domu</title>
+<meta name="description" content="InstalPlan, otwarty edytor instalacji domowych. Elektryka, hydraulika i rekuperacja na wspólnym planie.">
+<style>
+@@CSS@@
+</style></head>
+<body>
+<input type="file" id="planQuick" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden>
+<header>
+ <div class="wrap bar">
+  <div class="flex"><img class="logo" id="brand" alt="InstalPlan" src="@@BRAND@@"><button type="button" class="storagePill" data-save-open title="Projekty lokalne" aria-label="Projekty lokalne"><span data-i="storage"></span><span class="storageLabel" data-save-state>Otwieranie…</span></button></div>
+  <nav class="flex workNav" aria-label="Narzędzia projektu" hidden id="workNav">
+   <button id="projectsNav" class="navlink desktop" data-i="folder">Projekty</button>
+   <button id="fileNav" class="navlink desktop" data-i="save">Zapisz plik</button>
+   <button id="hybridNav" class="navlink desktop" data-i="tree">Hybrydy</button>
+   <button id="extraMenu" class="mini mobile" data-i="more" aria-label="Menu projektu"></button>
+   <button class="btn dropPlan" id="workDrop" data-i="upload" title="Wgraj plan domu" aria-label="Wgraj plan domu"><span>Wgraj plan domu</span><small>PDF, JPG</small></button>
+   <button id="qNav" class="btn navy" data-i="doc">Wycena</button>
+  </nav>
+  <nav id="homeNav" class="topnav flex" aria-label="Nawigacja">
+   <button class="navlink" id="info" aria-label="O programie" title="O programie" data-i="info"><span class="desktop">O programie</span></button>
+   <button class="btn navy" id="new" data-i="plus">Nowy projekt</button>
+  </nav>
+ </div>
+</header>
+<div id="sessionNote" class="alertnote" hidden role="status"></div>
+<main id="choose" class="wrap">
+ <div class="crumbs"><button id="list" class="folder" data-i="folder">Projekty</button><span data-i="next" aria-hidden="true"></span><span id="cName" class="shorttitle"></span><span class="small" id="cRef"></span><button class="cSettings" id="settings" hidden title="Ustawienia projektu" data-i="edit" aria-label="Ustawienia projektu"></button><button class="importPlan" data-i="folder" id="openBackup" title="Otwórz kopię" aria-label="Otwórz kopię"><span>Otwórz kopię</span></button></div>
+ <button class="quickdrop" id="homeDrop" aria-label="Wgraj plan domu">
+  <span class="uploadIcon" data-i="upload"></span>
+  <span class="uploadTitle"><strong>Wgraj plan domu</strong><small>PDF, JPG, PNG lub WebP <span class="desktop">· Przeciągnij plik tutaj lub wybierz go z dysku</span></small></span>
+  <span class="uploadAction"><span class="desktop">Wybierz plik</span><span data-i="arrow"></span></span>
+ </button>
+ <div class="flex between intro">
+  <div>
+   <span class="kicker">Zakres projektu</span>
+   <h1 tabindex="-1">Wybierz instalacje</h1>
+   <p id="introText">Zaznacz jedną lub kilka branż. Wszystkie korzystają z tego samego rzutu.</p>
+  </div>
+  <button class="all" id="all" data-i="layers"><span>Zaznacz wszystkie</span></button>
+ </div>
+ <div id="options" class="choices" role="group" aria-label="Branże projektu"></div>
+ <div class="bottom">
+  <div class="forscope"><span class="dot" id="dot"></span><div aria-live="polite"><strong id="count"></strong><p id="remember" class="subtext desktop">Zakres możesz zmienić w dowolnym momencie.</p></div></div>
+  <button class="btn green big" disabled id="openPlan"><span id="openLabel">Utwórz projekt</span> <span data-i="arrow"></span></button>
+ </div>
+ <div class="sep">
+  <span class="spaced"><span data-i="plan"></span><span id="cFloor"></span></span>
+  <div class="spaced"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saved1" data-save-state>Otwieranie…</span></button></div>
+ </div>
+</main>
+<main id="workspace" hidden>
+ <div class="projLine flex between">
+  <div class="lead flex">
+   <button class="mini" id="back" data-i="back" aria-label="Zmień zakres projektu" title="Zmień zakres projektu"></button>
+   <div><h1 id="wName" tabindex="-1"></h1><small id="wRef"></small></div>
+  </div>
+  <div id="tabs" role="group" aria-label="Widoczność branż"></div>
+  <div class="spaced"><button id="scope" class="btn sm light">Zmień zakres</button>
+  <button id="print" class="btn green sm desktop" data-i="print">Drukuj / PDF</button><button id="printMob" class="mini mobile" aria-label="Drukuj lub zapisz PDF" data-i="print"></button></div>
+ </div>
+ <div class="onlyprint printHead flex between"><img id="pMark" alt="InstalPlan"><div><h2 id="pTitle"></h2><p id="pInfo"></p></div></div>
+  <div id="viewStrip">
+   <button id="navBefore" aria-label="Pokaż wcześniejsze zakładki" data-i="next" hidden></button>
+   <nav id="eNav" aria-label="Widoki projektu" hidden></nav>
+   <button id="navAfter" aria-label="Pokaż dalsze zakładki" data-i="next" hidden></button>
+  </div>
+<section id="electric" aria-label="Projekt instalacji elektrycznej" hidden></section>
+<section id="energy" aria-label="Obliczenia hydrauliczne i energetyczne" hidden></section>
+<section id="vent" aria-label="Zestawienie rekuperacji" hidden></section>
+<section id="hybrid" aria-label="Schemat instalacji hybrydowej" hidden></section>
+<section id="quote" aria-label="Wycena" hidden></section>
+ <div id="mapView" class="desk">
+  <div class="design">
+   <div class="tools" role="group" aria-label="Narzędzia planu">
+    <div class="planTools">
+    <button class="tool" aria-label="Wybieraj punkty i trasy" title="Wybierz element" data-mode="select" data-i="cursor"><span>Wybierz</span></button>
+    <button class="tool" aria-label="Dodaj punkt" title="Dodaj punkt" data-mode="marker" data-i="pin"><span>Punkt</span></button>
+    <button id="startWire" class="tool wire" aria-label="Połącz punkty" data-i="connect" title="Połącz punkty obwodu" hidden><span>Połącz</span></button>
+    <button class="tool" aria-label="Rysuj trasę" title="Rysuj trasę" data-mode="line" data-i="route"><span>Trasa</span></button>
+    <button class="tool" aria-label="Ustaw skalę" title="Ustaw skalę" data-mode="scale" data-i="ruler"><span>Skala</span></button>
+    <span class="divider"></span><button class="tool" id="undo" aria-label="Cofnij zmianę" title="Cofnij zmianę" data-i="undo" disabled><span>Cofnij</span></button>
+    </div>
+    <div class="zoom">
+     <button id="expandPlan" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false" data-i="expand"><span>Pełny ekran</span></button>
+     <button class="mini" id="out" data-i="minus" aria-label="Oddal"></button><button id="zoomLabel" aria-label="Dopasuj rzut" title="Dopasuj rzut">100%</button><button class="mini" id="in" data-i="plus" aria-label="Przybliż"></button>
+    </div>
+   </div>
+   <div id="board"><div id="sheetHolder"><svg id="sheet" xmlns="http://www.w3.org/2000/svg" aria-label="Rzut domu z instalacjami" aria-describedby="gestureHelp" role="group"></svg></div></div>
+   <div id="planStatus">
+    <div id="hint" role="status" hidden><span id="hintText"></span><div class="flex"><button id="wireReady" hidden>Zakończ</button><button id="commitLine" hidden>Zakończ</button><button id="endSeries" hidden>Zakończ</button><button id="cancelTool">Anuluj</button></div></div>
+    <div class="planfoot"><div id="legend"></div><span id="units"></span><button id="inspectPoint" hidden></button></div>
+   </div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Dane warstwy">
+   <div id="activeHead"></div>
+   <p class="note" id="gestureHelp">Powiększ rzut dwoma palcami. Przeciągnij jednym, aby przesunąć widok. Dotknij procentu, aby dopasować rzut.</p>
+   <div id="inspect" class="block"></div>
+   <div id="resources" class="block links"></div>
+  </aside>
+ </div>
+ <div class="onlyprint printFoot flex between"><span id="printDesc">Rzut poglądowy • bez stałej skali wydruku • do weryfikacji przed wykonaniem</span><span id="pDate"></span></div>
+ <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.0 · Wersja robocza do weryfikacji projektanta</span></div>
+</main>
+<div role="status" id="alert" hidden></div>
+
+<dialog id="edlg" aria-labelledby="eTitle">
+ <div class="flex between emhead"><h2 id="eTitle"></h2><button class="x" type="button" aria-label="Zamknij" data-close>×</button></div>
+ <form id="eForm">
+  <div id="eFields"></div>
+  <div id="eErrors" role="alert" class="warn" hidden></div>
+  <div class="flex end"><button type="button" data-close class="btn blank">Anuluj</button><button type="submit" class="btn green" id="eApply">Zapisz</button></div>
+ </form>
+</dialog>
+<input type="file" id="readBackup" accept=".instalplan,.hydrotech,.json,application/json" hidden>
+<dialog id="pdfOptions" aria-labelledby="pdfHeading">
+ <div class="flex between"><h2 id="pdfHeading">Pobierz rzut PDF</h2><button class="x" type="button" aria-label="Zamknij" data-close>×</button></div>
+ <p class="small sp8" id="pdfBranches"></p>
+ <form id="makePdf">
+  <label class="formlabel">Tytuł rysunku<input id="pdfSketch" required maxlength="80"></label>
+  <div class="printCols">
+   <label class="formlabel">Nr rysunku<input id="pdfCode" required maxlength="22"></label>
+   <label class="formlabel">Rewizja<input id="pdfRev" required maxlength="8"></label>
+   <label class="formlabel">Orientacja A3<select id="pdfOrient"><option value="auto">Automatyczna</option><option value="landscape">Pozioma</option><option value="portrait">Pionowa</option></select></label>
+   <label class="formlabel">Skala wydruku<select id="pdfScale"></select></label>
+  </div>
+  <div class="printDims"><strong id="pdfSize"></strong><p id="pdfNote" class="small" role="status"></p></div>
+  <label class="pdfMark"><input id="pdfTags" type="checkbox" checked>Pokaż oznaczenia punktów i tras w PDF</label>
+  <label class="pdfMark"><input id="pdfItems" type="checkbox" checked>Wykaz punktów i tras z modelami i średnicami</label>
+  <label class="pdfMark"><input id="pdfMaterials" type="checkbox" checked>Materiały do zakupu bez cen</label>
+  <p class="small sp12" id="pdfSummary" role="status"></p>
+  <p class="small" id="pdfAdvice"></p>
+  <p class="warn" role="alert" id="pdfWarn" hidden></p>
+  <div class="flex end pdfButtons"><button id="browserPrint" type="button" class="btn light" data-i="print" title="Wydruk poziomy bez stałej skali">Druk z przeglądarki</button><button type="submit" class="btn green" id="pdfDone" data-i="doc">Pobierz PDF A3</button></div>
+ </form>
+</dialog>
+<dialog id="moreMenu" aria-labelledby="moreTitle">
+ <div class="flex between"><h2 id="moreTitle">Menu projektu</h2><button class="x" type="button" aria-label="Zamknij" data-close>×</button></div>
+ <div class="menuChoices">
+  <button data-menu="workDrop" data-i="upload">Wgraj plan domu</button>
+  <button data-menu="projectsNav" data-i="folder">Projekty</button>
+  <button data-menu="fileNav" data-i="save">Zapisz plik projektu</button>
+  <button data-menu="hybridNav" data-i="tree">Układy hybrydowe</button>
+  <button data-menu="info" data-i="info">O programie</button>
+ </div>
+</dialog>
+<dialog id="projectTools" aria-labelledby="mngTitle">
+ <div class="flex between"><h2 id="mngTitle">Ustawienia projektu</h2><button class="x" type="button" aria-label="Zamknij" data-close>×</button></div>
+ <form id="mngForm">
+  <label class="formlabel">Nazwa projektu<input id="mngName" type="text" maxlength="56" required></label>
+  <div class="line2"><label class="formlabel">Numer projektu<input id="mngRef" type="text" maxlength="22" required></label><label class="formlabel">Kondygnacja lub rysunek<input id="mngLevel" type="text" maxlength="40" required></label></div>
+  <div class="flex end"><button class="btn light" type="button" id="duplicateProject">Utwórz kopię</button><button class="btn green">Zapisz zmiany</button></div>
+ </form>
+ <div class="mngTools">
+  <button class="navlink" id="saveFileHere" data-i="save">Pobierz plik projektu</button>
+  <button class="navlink" id="archiveProject" data-i="archive">Archiwizuj</button>
+ </div>
+ <p class="small" id="copyNote">Kopia zawiera podkład, instalacje i dane oferty. Zachowaj ten plik poza przeglądarką.</p>
+</dialog>
+<dialog id="projectList" aria-labelledby="proTitle">
+ <div class="flex between"><h2 id="proTitle">Projekty</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <div class="storageCard">
+  <span class="storageIcon" data-i="storage"></span><div><strong>Projekty na tym urządzeniu</strong><small id="syncDetails">Zapis w tej przeglądarce. Do przenoszenia projektów użyj pliku .instalplan.</small></div>
+ </div>
+ <div id="groups"></div>
+ <div class="actions"><button class="btn green" data-i="upload" id="listDrop">Wgraj plan domu</button><button class="btn light" id="make" data-i="plus">Nowy projekt</button><button class="btn light" data-i="upload" id="loadProject" aria-label="Otwórz kopię">Otwórz kopię</button><button id="archived" class="btn blank">Archiwum</button></div>
+ <p class="small sp12" id="storeInfo"></p>
+</dialog>
+<dialog id="create" aria-labelledby="newTitle">
+ <div class="flex between"><h2 id="newTitle">Nowy projekt</h2><button class="x" aria-label="Zamknij" data-close>×</button></div>
+ <form id="newForm">
+  <label class="formlabel" id="howWrap" hidden>Gdzie umieścić plan?<select id="uploadHow"><option value="fresh">Nowy projekt z czystym planem</option><option value="clone">Kopia aktualnego projektu z punktami</option></select></label>
+  <p class="infoNote small" id="placeNote" hidden></p>
+  <label class="formlabel">Nazwa projektu<input type="text" required maxlength="56" id="titleInput" placeholder="Wpisz nazwę projektu" autocomplete="off"></label>
+  <input id="upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden>
+  <button type="button" class="file" id="browse" style="width:100%" data-i="upload"><strong id="fileName">Wybierz rzut z dysku</strong><small>JPG, PNG, WebP lub PDF</small></button>
+  <label class="formlabel" id="pages" hidden>Strona z rzutem<select id="pickPage"></select></label>
+  <img id="preview" alt="Podgląd podkładu" hidden class="fitImg">
+  <div id="uploadMessage" class="status" role="status"></div>
+  <p class="small" id="noFile">Bez pliku zaczniesz od pustego arkusza. Przed obliczaniem długości ustaw skalę na podstawie znanego wymiaru.</p>
+  <div class="flex end"><button class="btn blank" type="button" data-close>Anuluj</button><button class="btn green" id="submitProject"><span id="submitLabel">Wybierz instalacje</span> <span data-i="arrow"></span></button></div>
+ </form>
+</dialog>
+<dialog id="addOptions" aria-labelledby="addTitle">
+ <div class="flex between"><h2 id="addTitle">Dodaj punkt</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <form id="addForm">
+  <label class="formlabel"><span id="kindName">Rodzaj punktu</span><select id="typePicker"></select></label>
+  <label class="pdfMark" id="seriesOpt"><input type="checkbox" id="repeatPoint">Wstawiaj kolejne punkty tego typu</label>
+  <p id="addHelp"></p>
+  <div class="flex end"><button type="button" class="btn blank" data-close>Anuluj</button><button class="btn green" id="begin">Wskaż na rzucie</button></div>
+ </form>
+</dialog>
+<dialog id="calibrate" aria-labelledby="scaleTitle">
+ <div class="flex between"><h2 id="scaleTitle">Ustaw skalę rzutu</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <form id="scaleForm">
+  <p>Wpisz rzeczywistą długość odcinka między wskazanymi punktami. Ustawienie obejmie wszystkie branże i zmieni długości tras.</p>
+  <label class="formlabel">Długość w metrach<input type="text" id="distance" maxlength="12" inputmode="decimal" placeholder="Długość odcinka" required></label>
+  <p id="scaleWarn" hidden class="warn"></p>
+  <div class="flex end"><button type="button" class="btn blank" data-close>Anuluj</button><button class="btn green">Zatwierdź skalę</button></div>
+ </form>
+</dialog>
+<dialog id="aboutInfo" aria-labelledby="aboutTitle">
+ <div class="flex between"><h2 id="aboutTitle">O programie</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <p><b>InstalPlan</b> • wersja 1.0. Projekty instalacji domowych na wspólnym rzucie.</p>
+ <p>Kliknij „Wgraj plan domu” na ekranie startowym lub nad otwartym rzutem. Następnie wybierz plik z dysku. Wybierz branże. Na rzucie możesz dodawać punkty i trasy, zmienić skalę, obejrzeć warstwy razem i wydrukować aktualny widok.</p>
+ <p>W widoku łączonym rysujesz na aktywnej warstwie. Ukrycie branży zachowuje jej elementy. Na rzucie wybierz „Drukuj / PDF” i pobierz arkusz A3. Po kalibracji możesz wybrać stałą skalę. W wycenie jest osobny przycisk pobierania PDF A4. Dla druku z przeglądarki wyłącz jej nagłówki i stopki.</p>
+ <p class="infoNote">Projekty i wyceny są zapisywane lokalnie. Wyczyszczenie danych przeglądarki może je usunąć. Kliknij „Zapisz plik”, aby pobrać własną kopię. Zawiera ona także dane klienta, jeśli je podano. Przechowuj ją w bezpiecznym miejscu. Z dokumentu PDF wczytasz jedną stronę na projekt.</p>
+ <p>W Elektryce zacznij od rozdzielnicy i punktów. Przez „Połącz” wybierz obwód, następnie zaznaczaj odbiorniki i załamania trasy. W zakładce Rozdzielnica dodasz aparaty z własnej dokumentacji. W pozostałych branżach wybierz narzędzia obliczeniowe nad planem.</p>
+ <p>Schematy mają charakter poglądowy. Wyniki są wstępne. Projekt i stan wykonanej instalacji wymagają osobnej weryfikacji. Nie ma połączenia z hurtownią.</p>
+ <details><summary>InstalPlan · licencja MIT</summary><pre>@@MIT@@</pre></details>
+ <details><summary>Biblioteka PDF.js i licencja</summary><pre>PDF.js 6.5.438 © Mozilla Foundation
+@@LICENSE@@</pre></details>
+ <details><summary>Generator PDF i polskie litery</summary><pre>jsPDF 4.2.1
+@@JPLICENSE@@
+Lato Regular, Bold
+@@LLICENSE@@</pre></details>
+</dialog>
+<script>
+'use strict';
+@@JP@@
+const pdfRegular='@@LREG@@',pdfBold='@@LBOLD@@';
+const pdfLib='@@PDFJS@@',pdfWorker='@@WORKER@@';
+@@JS@@
+</script></body></html>

@@ -1,0 +1,647 @@
+#energy {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+}
+#energy .en-shell {
+  --en-accent: #155998;
+  --en-wash: #e8f2fd;
+  --en-tint: #f5faff;
+  --en-pad: clamp(16px, 1.8vw, 25px);
+  padding: 10px 0 24px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#energy .en-pv {
+  --en-accent: #924f08;
+  --en-wash: #fff0d4;
+  --en-tint: #fffaf0;
+}
+#energy .en-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 20px;
+}
+#energy .en-heading p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+#energy .en-heading h2 {
+  color: var(--ink);
+  font-size: clamp(22px, 2.1vw, 28px);
+}
+#energy .en-symbol {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: var(--en-wash);
+  color: var(--en-accent);
+}
+#energy .en-symbol .ic {
+  width: 24px;
+  height: 24px;
+}
+#energy .en-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 18px;
+  align-items: stretch;
+}
+#energy .en-grid > * {
+  min-width: 0;
+}
+#energy .en-box {
+  height: 100%;
+  padding: var(--en-pad);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px #143b4104;
+}
+#energy .en-box h3 {
+  font-size: 18px;
+  color: var(--ink);
+  letter-spacing: -0.4px;
+  margin: 0 0 5px;
+}
+#energy .en-sub {
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+#energy .en-box .en-sub:not(:first-child) {
+  margin-top: 11px;
+}
+#energy .en-box h3 + .en-sub {
+  margin-top: 3px !important;
+}
+#energy .en-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+#energy .en-pump .en-grid > .en-box:nth-child(3) .en-row {
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+}
+#energy .en-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 6px;
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#energy .en-field > span:first-child {
+  flex-grow: 1;
+}
+#energy .en-control,
+#energy .en-field select {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink);
+  width: 100%;
+  min-height: 44px;
+  background: white;
+  border: 1px solid #b6c8cc;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px #112f3a08;
+  font-weight: 500;
+}
+#energy .en-control:focus-within {
+  outline: 2px solid var(--en-accent);
+  outline-offset: 1px;
+}
+#energy .en-control:has([aria-invalid='true']) {
+  border-color: #b55a26;
+}
+#energy .en-control > span {
+  padding: 0 11px 0 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--sub);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+#energy .en-control input {
+  width: 100%;
+  padding: 10px 4px 10px 11px;
+  background: transparent;
+  outline: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#energy .en-field select {
+  padding: 9px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#energy .en-error {
+  color: #a0390f;
+  font-size: 12px;
+  font-weight: 500;
+}
+#energy .en-divider {
+  height: 1px;
+  margin: 18px 0 13px;
+  background: var(--line);
+}
+#energy .en-pipe {
+  width: 100%;
+  max-width: 430px;
+  margin: 5px auto;
+  display: block;
+}
+#energy .en-output {
+  background: linear-gradient(to bottom, var(--en-tint), white 260px);
+}
+#energy .en-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 15px 0;
+  padding: 16px 0;
+  border-radius: 10px;
+  background: var(--en-wash);
+  color: var(--en-accent);
+}
+#energy .en-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: space-between;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#energy .en-stat + .en-stat {
+  border-left: 1px solid #12456828;
+}
+#energy .en-stat strong,
+#energy .en-big strong {
+  font-size: clamp(20px, 1.75vw, 26px);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+#energy .en-unit {
+  font-size: 0.72em;
+  letter-spacing: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#energy .en-line b .en-unit,
+#energy .en-note .en-unit {
+  font-size: 1em;
+}
+#energy .en-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  color: var(--sub);
+  font-size: 14px;
+  border-bottom: 1px solid #dfe8e8;
+}
+#energy .en-line b {
+  color: var(--ink);
+  font-weight: 650;
+  text-align: right;
+}
+#energy .en-line .en-unit {
+  font-weight: 500;
+}
+#energy .en-note {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: #244c5c;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ecf4f6;
+  line-height: 1.48;
+  font-size: 13.5px;
+}
+#energy .en-note .ic {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+#energy .en-note.en-warn {
+  background: #fff1db;
+  color: #82410b;
+}
+#energy .en-model {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  background: var(--en-tint);
+  border-radius: 8px;
+  margin-top: 11px;
+}
+#energy .en-model .en-symbol {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+}
+#energy .en-model b {
+  font-size: 14px;
+}
+#energy .en-model p {
+  font-size: 13px;
+  margin: 2px 0 0;
+}
+#energy .en-model .en-code {
+  font-family: Consolas, ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--en-accent);
+}
+#energy .en-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+#energy .en-actions:empty {
+  display: none;
+}
+#energy .en-btn {
+  padding: 9px 14px;
+  min-height: 40px;
+  border-radius: 8px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 1.2;
+}
+#energy .en-main {
+  color: white;
+  background: var(--green);
+}
+#energy .en-quiet {
+  padding-inline: 0;
+  color: var(--green);
+}
+#energy .en-quiet:hover {
+  text-decoration: underline;
+}
+#energy .en-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13px;
+  margin-top: 9px;
+}
+#energy .en-link {
+  padding: 4px 0;
+  color: var(--green);
+  gap: 5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#energy .en-link .ic {
+  width: 15px;
+  height: 15px;
+}
+#energy .en-bars {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 15px;
+}
+#energy .en-bar > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: var(--sub);
+}
+#energy .en-bar b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 620;
+  text-align: right;
+}
+#energy .en-bar .en-unit {
+  font-size: 13px;
+}
+#energy .en-bar i {
+  display: block;
+  height: 8px;
+  background: #dfebec;
+  border-radius: 5px;
+}
+#energy .en-table {
+  border-collapse: collapse;
+  line-height: 1.34;
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+  margin-top: 14px;
+}
+#energy .en-table caption {
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 5px;
+  text-align: left;
+}
+#energy .en-table thead th {
+  color: var(--sub);
+  font-weight: 550;
+  font-size: 12px;
+}
+#energy .en-table th,
+#energy .en-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+}
+#energy .en-table th:first-child {
+  text-align: left;
+}
+#energy .en-current {
+  color: var(--en-accent);
+  background: var(--en-wash);
+  font-weight: 650;
+}
+#energy .en-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: clamp(24px, 8vw, 98px) 20px;
+}
+#energy .en-empty .ic {
+  width: 64px;
+  height: 64px;
+  color: #7199ba;
+  stroke-width: 1.1;
+}
+#energy .en-empty p {
+  max-width: 270px;
+  font-size: 14px;
+}
+#energy .en-big {
+  background: var(--en-wash);
+  border-radius: 10px;
+  padding: 17px 19px;
+  margin: 14px 0 10px;
+  color: var(--en-accent);
+  font-weight: 620;
+  font-size: 13px;
+}
+#energy .en-big strong {
+  display: block;
+  font-size: 29px;
+  margin-top: 3px;
+}
+#energy .en-array {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 15px auto;
+  max-width: 435px;
+}
+#energy .en-array svg {
+  width: 100%;
+  min-width: 0;
+}
+#energy .en-array b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#energy .en-method {
+  margin-top: 17px;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.57;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+#energy .en-method summary {
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--ink);
+  padding: 14px var(--en-pad);
+  cursor: pointer;
+}
+#energy .en-method > div {
+  padding: 0 var(--en-pad) 16px;
+}
+@media screen and (max-width: 900px) {
+  #energy .en-grid {
+    gap: 12px;
+  }
+  #energy .en-stat {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  #energy .en-stat strong {
+    font-size: 18px;
+  }
+  #energy .en-control > span {
+    padding-right: 7px;
+  }
+  #energy .en-control input,
+  #energy .en-field select {
+    font-size: 16px;
+  }
+  #energy .en-table th,
+  #energy .en-table td {
+    padding: 5px;
+  }
+}
+@media screen and (max-width: 760px) {
+  #energy .en-heading {
+    flex-wrap: wrap;
+    gap: 8px 11px;
+    margin: 0 0 14px;
+  }
+  #energy .en-heading > div:nth-child(2) {
+    flex: 1 1 calc(100% - 55px);
+  }
+  #energy .en-heading p {
+    font-size: 13px;
+  }
+  #energy .en-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #energy .en-symbol {
+    width: 40px;
+    height: 40px;
+  }
+  #energy .en-row {
+    gap: 9px;
+  }
+  #energy .en-btn {
+    min-height: 44px;
+  }
+  #energy .en-pipe {
+    max-height: 90px;
+  }
+  #energy .en-empty {
+    padding: 24px 12px;
+  }
+}
+@media screen and (max-width: 440px) {
+  #energy .en-shell {
+    --en-pad: 13px;
+  }
+  #energy .en-stats {
+    margin-inline: -4px;
+    padding-block: 12px;
+  }
+  #energy .en-stat {
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+  #energy .en-stat strong {
+    font-size: 17px;
+  }
+  #energy .en-stat .en-unit {
+    display: block;
+  }
+  #energy .en-table {
+    font-size: 12px;
+  }
+  #energy .en-table th,
+  #energy .en-table td {
+    padding: 5px 3px;
+  }
+  #energy .en-line {
+    font-size: 13px;
+  }
+  #energy .en-model {
+    padding: 9px;
+  }
+  #energy .en-model .en-symbol {
+    display: none;
+  }
+  #energy .en-field {
+    font-size: 12.5px;
+  }
+  #energy .en-control input {
+    padding-left: 8px;
+  }
+  #energy .en-control > span {
+    font-size: 11.5px;
+  }
+}
+@media print {
+  #energy .en-shell {
+    --en-pad: 3.5mm;
+    padding: 2mm 0 0;
+    color: #122d38;
+    print-color-adjust: exact;
+  }
+  #energy .en-heading {
+    margin: 0 0 2mm;
+    gap: 3mm;
+  }
+  #energy .en-heading h2 {
+    font-size: 15pt;
+  }
+  #energy .en-heading p,
+  #energy .en-symbol,
+  #energy .en-method,
+  #energy .en-actions,
+  #energy .en-refs,
+  #energy .en-btn {
+    display: none !important;
+  }
+  #energy .en-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+  }
+  #energy .en-box {
+    break-inside: avoid;
+    box-shadow: none;
+    padding: var(--en-pad);
+    border-radius: 6px;
+  }
+  #energy .en-box h3 {
+    font-size: 11.5pt;
+    margin: 0;
+  }
+  #energy .en-field,
+  #energy .en-box .en-sub,
+  #energy .en-model p,
+  #energy .en-stat,
+  #energy .en-table,
+  #energy .en-note {
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  #energy .en-box .en-sub,
+  #energy .en-field {
+    margin-top: 1.5mm !important;
+  }
+  #energy .en-field {
+    gap: 0;
+  }
+  #energy .en-control,
+  #energy .en-control input,
+  #energy .en-field select {
+    min-height: auto;
+    appearance: none;
+    font-size: 10pt;
+    padding: 1px 3px;
+  }
+  #energy .en-field select {
+    padding: 2px 5px;
+  }
+  #energy .en-note,
+  #energy .en-model,
+  #energy .en-big,
+  #energy .en-stats {
+    padding: 1.5mm 2mm;
+    margin: 1.5mm 0;
+  }
+  #energy .en-stat strong,
+  #energy .en-big strong {
+    font-size: 12pt;
+  }
+  #energy .en-line,
+  #energy .en-table th,
+  #energy .en-table td {
+    padding: 1mm;
+    font-size: 9pt;
+  }
+  #energy .en-divider,
+  #energy .en-table,
+  #energy .en-bars {
+    margin: 1.5mm 0;
+    gap: 1mm;
+  }
+  #energy .en-bar > div,
+  #energy .en-bar b {
+    font-size: 9pt;
+    margin-bottom: 0;
+  }
+  #energy .en-bar i {
+    height: 1.5mm;
+  }
+  #energy .en-empty {
+    padding: 8mm 0;
+  }
+}

@@ -1,0 +1,651 @@
+/* Wspólna przestrzeń projektu i zgodność mobilna. */
+textarea {
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  max-width: 100%;
+  border: 1px solid #becfd1;
+  background: white;
+  border-radius: 8px;
+  line-height: 1.45;
+}
+.workNav {
+  gap: 4px;
+}
+.workNav .current {
+  color: var(--green);
+  background: var(--mint);
+}
+.cSettings {
+  color: var(--sub);
+  padding: 5px;
+  border-radius: 6px;
+  min-width: 28px;
+  min-height: 32px;
+}
+.cSettings:hover {
+  background: #e2ebea;
+}
+.cSettings svg {
+  width: 16px;
+  height: 16px;
+}
+.importPlan {
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 37px;
+  color: var(--green);
+  margin-left: auto;
+}
+.crumbs .small {
+  max-width: 13vw;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menuChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.menuChoices button {
+  justify-content: flex-start;
+  padding: 12px;
+  background: #f2f7f6;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.menuChoices button:hover {
+  background: #e5efee;
+}
+.mngTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.mngTools .navlink {
+  font-size: 13.6px;
+  color: var(--green);
+}
+.line2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#eNav[data-b] button[aria-pressed='true'] {
+  color: var(--tone);
+  border-color: var(--tone);
+}
+#workspace #eNav {
+  position: relative;
+}
+#workspace .projLine {
+  margin-bottom: 13px;
+}
+#workspace #mapView {
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+#workspace:not(.elMode) #board {
+  height: clamp(365px, calc(100dvh - 350px), 1100px);
+}
+#workspace.onModule .projLine #tabs .tab.stack {
+  display: none !important;
+}
+#workspace .panel {
+  gap: 12px;
+}
+#workspace .panel .block {
+  padding-top: 12px;
+}
+#workspace .tools .tool {
+  padding: 8px 9px;
+}
+#workspace .panel .links {
+  gap: 3px;
+}
+#workspace .tools .tool.wire[aria-pressed='true'] {
+  color: white;
+  background: #945104;
+}
+#workspace .tools .tool.wire:not([aria-pressed='true']):hover {
+  background: #fce5bf;
+}
+#workspace .tools .tool.wire:not([hidden]) + .tool {
+  color: #5a737b;
+}
+#workspace .tools .tool.wire:not([hidden]) + .tool:not([aria-pressed='true']) {
+  opacity: 0.93;
+}
+#workspace .panel select {
+  background-color: white;
+}
+#workspace .panel .formlabel {
+  line-height: 1.45;
+}
+#workspace .panel .editActions {
+  margin: 10px 0 2px;
+  gap: 10px;
+  min-height: 44px;
+}
+.editStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.editStatus svg {
+  color: var(--clo, var(--green));
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.editStatus small {
+  display: block;
+  color: var(--clo, var(--green));
+  font-weight: 600;
+}
+#editItem .delete {
+  flex: none;
+  min-height: 42px;
+}
+#editItem [aria-invalid='true'] {
+  border-color: #b6481a;
+  background: #fff7f2;
+}
+#pointWarning {
+  color: #943b1b;
+}
+#workspace .planfoot {
+  gap: 8px;
+}
+#workspace .printHead h2 {
+  max-width: 292mm;
+  overflow-wrap: anywhere;
+}
+#cFloor {
+  overflow-wrap: anywhere;
+}
+#extraMenu {
+  place-items: center;
+}
+#openPlan:hover:not(:disabled),
+.bar .btn.navy:hover {
+  box-shadow: 0 2px 6px #19313b18;
+}
+#projectList .item .tile + span {
+  min-width: 0;
+}
+#edlg .formlabel,
+#mngForm .formlabel {
+  min-width: 0;
+}
+@media (min-width: 950px) and (max-height: 800px) {
+  #choose {
+    padding: 20px 0 16px;
+  }
+  #choose .intro {
+    margin: 18px 0 22px;
+  }
+  .art {
+    height: clamp(142px, 23vh, 189px);
+  }
+  .branch .strip {
+    padding: 18px 22px 19px;
+  }
+  .summary {
+    margin-top: 10px;
+  }
+  #choose .sep {
+    margin-top: 22px;
+    padding-top: 13px;
+  }
+  .bottom {
+    margin-top: 22px;
+  }
+  .editing header .bar {
+    min-height: 55px;
+  }
+  .editing header .logo {
+    width: 165px;
+  }
+  .editing #workspace {
+    padding-top: 10px;
+  }
+  .editing .projLine {
+    margin-bottom: 9px !important;
+  }
+  #eNav button {
+    padding-top: 9px !important;
+    padding-bottom: 8px !important;
+    min-height: 39px !important;
+  }
+  #workspace .panel {
+    padding: 15px 17px;
+  }
+  #workspace .panel .links a.sub {
+    padding: 5px 7px;
+  }
+  .editing .panel .new {
+    padding: 10px 12px;
+  }
+  #workspace .panel .label {
+    font-size: 11.6px;
+  }
+}
+@media (max-width: 1100px) {
+  #workspace .tools .tool {
+    padding: 7px 8px;
+  }
+  #workspace .tools .tool.wire:not([hidden]) + .tool span {
+    display: none;
+  }
+  .workNav .navlink {
+    padding: 7px 9px;
+  }
+  .editing .brand-tag {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .workNav .navlink {
+    font-size: 13px;
+  }
+  .editing .bar .logo {
+    width: 142px;
+  }
+  .workNav .navlink svg {
+    display: none;
+  }
+  #workspace .projLine .lead {
+    max-width: 50%;
+  }
+  #workspace .tools .tool {
+    min-width: 33px;
+    padding: 7px 5px;
+  }
+  #workspace .divider {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .workNav {
+    gap: 8px;
+  }
+  .workNav .mini.mobile,
+  .projLine .mini.mobile {
+    display: grid;
+    place-items: center;
+  }
+  #workspace .projLine .lead {
+    max-width: 56%;
+  }
+  #workspace .tools .tool {
+    padding: 6px;
+    min-width: 38px;
+  }
+  .tools .tool svg {
+    width: 18px;
+    height: 18px;
+  }
+  #workspace .tools .tool span {
+    display: none;
+  }
+  #workspace .tools .tool.wire:not([hidden]) span {
+    display: inline;
+  }
+  #workspace:not(.elMode) #board {
+    height: clamp(246px, 36dvh, 415px);
+  }
+  .crumbs {
+    flex-wrap: wrap;
+  }
+  .crumbs .small {
+    max-width: 20vw;
+  }
+  .importPlan {
+    min-width: 34px;
+  }
+  .importPlan span {
+    display: none;
+  }
+  #workspace #eNav {
+    scrollbar-width: none;
+  }
+  #workspace #eNav::-webkit-scrollbar {
+    display: none;
+  }
+  #workspace .tools .mini {
+    width: 32px;
+    height: 34px;
+  }
+  #workspace .tools .mini svg {
+    width: 16px;
+  }
+  #workspace #zoomLabel {
+    min-width: 40px;
+  }
+  .editing .bar {
+    gap: 5px;
+  }
+  #workspace #eNav button {
+    font-size: 13.2px;
+    padding: 10px 9px;
+    white-space: nowrap;
+  }
+  #eNav[data-b='e']:after {
+    content: '';
+    flex: 0 0 7px;
+  }
+  #eNav .eRight {
+    display: none;
+  }
+  #workspace .projLine h1 {
+    font-size: 18px;
+  }
+  #workspace .sep {
+    padding-bottom: 18px;
+  }
+  .editing #workspace .panel .links .sub {
+    padding: 9px;
+  }
+  #workspace #eNav button[data-ev='quote'],
+  #workspace #eNav button[data-ev='hybrid'] {
+    display: none;
+  }
+  #settings {
+    margin-left: 2px;
+  }
+  .mngTools .navlink {
+    font-size: 13px;
+    padding: 9px;
+  }
+}
+@media (max-width: 550px) {
+  #workspace #eNav button {
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  #workspace .tools .tool {
+    min-width: 34px;
+    padding: 6px 5px;
+  }
+  #workspace .tools .tool.wire:not([hidden]) span {
+    display: none;
+  }
+  #workspace .tools .tool svg {
+    width: 19px;
+    height: 19px;
+  }
+  #workspace .tools {
+    padding: 6px;
+    gap: 1px;
+  }
+  #workspace .tools .zoom {
+    gap: 2px;
+  }
+  #workspace #zoomLabel {
+    min-width: 35px;
+    font-size: 11px;
+  }
+  #workspace .tools .mini {
+    width: 29px;
+    height: 31px;
+  }
+  #workspace .tools .mini svg {
+    width: 14px;
+    height: 14px;
+  }
+  #workspace .projLine .lead {
+    max-width: 52%;
+    gap: 8px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+  .bar .btn.navy,
+  .bar .btn.green {
+    min-height: 37px;
+    padding: 9px 11px;
+  }
+  .workNav .mini {
+    height: 37px;
+    width: 36px;
+  }
+  .line2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .line2 label {
+    margin: 4px 0;
+  }
+  #mngForm .flex.end {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 374px) {
+  #workspace .tools .tool {
+    min-width: 31px;
+  }
+  .bar .logo {
+    max-width: 134px;
+  }
+  .bar .btn.navy {
+    padding: 8px;
+  }
+  .workNav .mini {
+    width: 33px;
+  }
+  .zoom .mini {
+    width: 26px !important;
+  }
+  .projLine .lead h1 {
+    font-size: 16px !important;
+  }
+  .shorttitle {
+    max-width: 28vw;
+  }
+  .crumbs .small {
+    max-width: 16vw;
+  }
+  .art svg {
+    width: 100%;
+  }
+  .cSettings {
+    min-width: 25px;
+  }
+  .importPlan {
+    min-width: 23px;
+  }
+  #workspace .projLine {
+    gap: 7px;
+  }
+  #workspace .projLine .btn {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #workspace .lead .mini {
+    width: 33px;
+  }
+  #workspace .projLine .lead {
+    max-width: 51%;
+  }
+}
+#pdfOptions {
+  width: min(545px, calc(100vw - 20px));
+}
+#printCols,
+.printCols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+#pdfOptions .formlabel {
+  min-width: 0;
+}
+#pdfOptions .formlabel input,
+#pdfOptions .formlabel select {
+  min-width: 0;
+  width: 100%;
+}
+.printDims {
+  margin: 14px 0;
+  padding: 13px 15px;
+  background: #eff8f6;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #0b4a45;
+}
+.printDims .small {
+  margin-top: 5px;
+  line-height: 1.55;
+}
+.pdfMark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  font-size: 14px;
+}
+.pdfMark input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: #006c61;
+}
+.pdfButtons {
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+#pdfSummary {
+  color: var(--green);
+  font-weight: 650;
+  line-height: 1.55;
+}
+#pdfAdvice {
+  margin-top: 5px;
+  line-height: 1.45;
+}
+.pdfMark:has(input:disabled) {
+  opacity: 0.6;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .pdfMark {
+    min-height: 44px;
+  }
+  .pdfMark input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+}
+#pdfBranches {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 510px) {
+  .pdfButtons button {
+    width: 100%;
+    justify-content: center;
+  }
+  .pdfButtons {
+    flex-direction: column-reverse;
+  }
+  .printCols {
+    gap: 0 8px;
+  }
+  #pdfOptions .formlabel select {
+    font-size: 13px;
+  }
+}
+@media print {
+  #workspace #mapView[hidden],
+  #workspace .desk[hidden],
+  #workspace #electric[hidden],
+  #workspace #energy[hidden],
+  #workspace #vent[hidden],
+  #workspace #hybrid[hidden],
+  #workspace #quote[hidden],
+  .workNav,
+  #workspace #eNav,
+  .mngTools,
+  .importPlan,
+  .cSettings {
+    display: none !important;
+  }
+  body.quoting .printFoot,
+  body.quoting .printHead {
+    display: none !important;
+  }
+  #workspace #board {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  #workspace .printHead h2 {
+    font-size: 15pt;
+  }
+  #workspace .printFoot {
+    break-inside: avoid;
+  }
+  #workspace .planfoot {
+    display: flex;
+    justify-content: space-between;
+  }
+  #workspace #sheet [data-id].offCircuit {
+    opacity: 1;
+  }
+  #workspace.printNoTags #sheet .pointLabel {
+    display: none !important;
+  }
+  .planTables table {
+    width: 100%;
+    break-before: page;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 10pt;
+    text-align: left;
+  }
+  .planTables thead {
+    display: table-header-group;
+  }
+  .planTables h2 {
+    color: #0b313e;
+    font-size: 18pt;
+  }
+  .planTables p {
+    color: #46626a;
+    margin: 1.5mm 0;
+  }
+  .planTables tr {
+    break-inside: avoid;
+  }
+  .planTables th,
+  .planTables td {
+    font-size: 10pt;
+    line-height: 1.35;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    padding: 2.5mm;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 0.2mm solid #ccdcdb;
+  }
+  .planTables th {
+    background: #0b313e;
+    color: white;
+  }
+  .planTables tbody tr:nth-child(even) {
+    background: #f5f8f8;
+  }
+  .planTables tbody td:first-child {
+    color: #006f67;
+  }
+  #workspace .sep {
+    display: none !important;
+  }
+}

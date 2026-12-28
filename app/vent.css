@@ -1,0 +1,690 @@
+/* Bilans i trasy rekuperacji */
+#vent {
+  --ve-in: #006b90;
+  --ve-out: #a13d14;
+  --ve-edge: #d6e2e4;
+  max-width: 1220px;
+  margin-inline: auto;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+#vent .ve-head,
+#vent .ve-title,
+#vent .ve-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#vent .ve-head {
+  margin: 8px 0 16px;
+}
+#vent .ve-head p {
+  margin-top: 5px;
+  font-size: 14px;
+}
+#vent .ve-go {
+  color: var(--green);
+  font-size: 13px;
+  border: 1px solid var(--ve-edge);
+  border-radius: 8px;
+  background: #fff;
+  min-height: 38px;
+  padding: 8px 12px;
+}
+#vent .ve-go:hover,
+#vent .ve-id:hover {
+  background: #e3f3ed;
+}
+#vent .ve-go svg {
+  width: 17px;
+}
+#vent .ve-box {
+  border: 1px solid var(--ve-edge);
+  border-radius: 13px;
+  min-width: 0;
+  background: #fff;
+}
+#vent .ve-summary,
+#vent .ve-totals {
+  margin-bottom: 16px;
+}
+#vent .ve-summary {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 3px 22px;
+  align-items: center;
+  padding: 15px 20px;
+}
+#vent .ve-metric {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, minmax(0, 1.05fr));
+  align-items: baseline;
+  color: var(--ink);
+  font-size: 14px;
+  min-width: 0;
+  gap: 6px;
+}
+#vent .ve-metric > * {
+  overflow-wrap: anywhere;
+}
+#vent .ve-metric > :not(:first-child) {
+  text-align: right;
+}
+#vent .ve-metric b {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+#vent .ve-faint {
+  color: var(--sub);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+#vent .ve-key {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+}
+#vent .ve-status {
+  grid-column: 2;
+  grid-row: 1/4;
+  max-width: 43ch;
+  font-size: 13px;
+  padding: 5px 0 5px 22px;
+  border-left: 1px solid var(--ve-edge);
+}
+#vent .ve-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 15px;
+}
+#vent .ve-in {
+  --ve-tone: var(--ve-in);
+  --ve-wash: #e5f4fa;
+}
+#vent .ve-out {
+  --ve-tone: var(--ve-out);
+  --ve-wash: #fff0e7;
+}
+#vent .ve-unit {
+  --ve-tone: var(--green);
+  --ve-wash: var(--mint);
+}
+#vent .ve-direction,
+#vent .ve-key .ve-in,
+#vent .ve-key .ve-out,
+#vent .ve-title h3 {
+  color: var(--ve-tone, var(--ink));
+}
+#vent .ve-title {
+  padding: 12px 16px;
+}
+#vent .ve-title h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#vent .ve-count {
+  display: inline-grid;
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: var(--ve-wash, var(--mint));
+  font-size: 12px;
+  text-align: center;
+  letter-spacing: normal;
+}
+#vent .ve-row {
+  display: grid;
+  padding: 8px 16px;
+  align-items: center;
+  gap: 11px;
+  border-top: 1px solid #e0e9ea;
+  min-width: 0;
+}
+#vent .ve-row > * {
+  min-width: 0;
+}
+#vent .ve-row:focus-within {
+  background: #f3f9f8;
+}
+#vent .ve-flow {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(68px, 0.85fr)) minmax(59px, 0.78fr);
+}
+#vent .ve-point {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+#vent .ve-id {
+  padding: 7px 8px;
+  min-height: 36px;
+  border-radius: 7px;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ve-tone);
+  background: var(--ve-wash);
+  font-weight: 700;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+#vent .ve-id svg {
+  width: 14px;
+  height: 14px;
+}
+#vent .ve-result,
+#vent .ve-output {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 630;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+#vent .ve-control,
+#vent .ve-label {
+  display: block;
+  min-width: 0;
+}
+#vent .ve-label {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#vent .ve-label > .ve-control {
+  margin-top: 5px;
+}
+#vent input,
+#vent select {
+  appearance: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid #b8cbd0;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.25;
+  font-size: 14px;
+  background: white;
+  color: var(--ink);
+}
+#vent .ve-num input {
+  text-align: right;
+}
+#vent input[aria-invalid='true'] {
+  border-color: #ad2f22;
+  background: #fff0e9;
+  color: #942211;
+}
+#vent .ve-problem {
+  display: block;
+  color: #9e321b;
+  line-height: 1.35;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+}
+#vent .ve-caption {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+  background: #f5f8f8;
+  padding-block: 7px;
+  line-height: 1.3;
+  text-align: right;
+}
+#vent .ve-caption > :first-child,
+#vent .ve-duct.ve-caption > :nth-child(2) {
+  text-align: left;
+}
+#vent .ve-empty {
+  padding: 14px 16px;
+  border-top: 1px solid var(--ve-edge);
+  font-size: 14px;
+}
+#vent .ve-body {
+  margin: 14px 0;
+  padding: 16px 18px;
+}
+#vent .ve-hint,
+#vent .ve-body p,
+#vent .ve-info p {
+  margin-top: 8px;
+  line-height: 1.48;
+  font-size: 13px;
+}
+#vent .ve-equip,
+#vent .ve-record {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+  padding: 12px 0 6px;
+}
+#vent .ve-equip {
+  grid-template-columns: 1.22fr 1.65fr repeat(4, 1fr);
+}
+#vent .ve-equip .ve-point {
+  align-self: center;
+  flex-wrap: wrap;
+}
+#vent .ve-record {
+  grid-template-columns: 0.75fr repeat(3, 1fr);
+  margin-bottom: 6px;
+}
+#vent .ve-other {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 12px;
+}
+#vent .ve-other > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#vent .ve-info {
+  margin: 14px 0;
+  padding: 8px 0 18px;
+  font-size: 13px;
+}
+#vent .ve-info summary {
+  color: var(--green);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding-block: 6px;
+}
+#vent .ve-info summary:focus-visible {
+  outline: 3px solid #e08b36;
+  outline-offset: 3px;
+}
+#vent .ve-info a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 9px 16px 0 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#vent .ve-info svg {
+  width: 15px;
+}
+#vent .ve-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 16px 0;
+}
+#vent .ve-totals > div {
+  padding-inline: 20px;
+  min-width: 0;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#vent .ve-totals > div + div {
+  border-left: 1px solid var(--ve-edge);
+}
+#vent .ve-totals b {
+  display: block;
+  color: var(--ink);
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  margin-top: 2px;
+}
+#vent .ve-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-radius: 9px;
+  background: #fdf0e8;
+  color: #8f3911;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+#vent .ve-duct {
+  grid-template-columns: minmax(132px, 1.52fr) minmax(123px, 1.38fr) minmax(74px, 0.88fr) minmax(
+      55px,
+      0.63fr
+    ) minmax(78px, 0.94fr) repeat(4, minmax(58px, 0.8fr));
+}
+#vent .ve-duct .ve-point {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 8px;
+}
+#vent .ve-duct .ve-point small {
+  grid-column: 1/-1;
+  font-weight: 400;
+  line-height: 1.3;
+}
+#vent .ve-duct .ve-label {
+  font-size: 0;
+}
+#vent .ve-duct .ve-control {
+  margin: 0;
+}
+#vent .ve-output > span,
+#vent .ve-paper {
+  display: none;
+}
+#vent .ve-output:last-child b {
+  color: var(--green);
+}
+@media screen and (max-width: 1090px) {
+  #vent .ve-duct {
+    grid-template-columns: 1.55fr 1.35fr 1fr 0.85fr 1fr;
+    gap: 8px 14px;
+    padding-block: 14px;
+  }
+  #vent .ve-duct.ve-caption {
+    display: none;
+  }
+  #vent .ve-duct .ve-label {
+    font-size: 12px;
+  }
+  #vent .ve-duct .ve-control {
+    margin-top: 4px;
+  }
+  #vent .ve-duct .ve-point {
+    grid-row: 1/3;
+    align-self: start;
+    padding-top: 5px;
+  }
+  #vent .ve-output > span {
+    display: block;
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #vent .ve-flow {
+    gap: 7px;
+    padding-inline: 12px;
+  }
+  #vent .ve-flow .ve-point {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #vent .ve-equip {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media screen and (max-width: 910px) {
+  #vent .ve-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #vent .ve-summary {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  #vent .ve-status {
+    grid-column: auto;
+    grid-row: auto;
+    padding: 9px 0 0;
+    margin-top: 3px;
+    border-left: none;
+    border-top: 1px solid var(--ve-edge);
+    max-width: none;
+  }
+  #vent .ve-duct {
+    grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #vent .ve-duct .ve-point {
+    grid-column: 1/-1;
+    grid-row: auto;
+    display: flex;
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+  #vent .ve-record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 700px) {
+  #vent .ve-head {
+    gap: 7px;
+    margin: 6px 0 12px;
+  }
+  #vent .ve-head h2 {
+    font-size: 21px;
+  }
+  #vent .ve-head p,
+  #vent .ve-hint {
+    font-size: 13px;
+  }
+  #vent .ve-metric {
+    gap: 4px;
+    font-size: 13px;
+  }
+  #vent .ve-metric b {
+    font-size: 17px;
+  }
+  #vent .ve-totals {
+    padding-block: 12px;
+  }
+  #vent .ve-totals > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+  #vent .ve-totals b {
+    font-size: 17px;
+  }
+  #vent .ve-title,
+  #vent .ve-summary,
+  #vent .ve-body {
+    padding: 12px;
+  }
+  #vent .ve-flow {
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) minmax(0, 0.84fr);
+    gap: 6px;
+  }
+  #vent input,
+  #vent select {
+    font-size: 16px;
+    min-height: 43px;
+    padding: 8px;
+  }
+  #vent .ve-go,
+  #vent .ve-id {
+    min-height: 40px;
+  }
+  #vent .ve-flow .ve-point {
+    font-size: 13px;
+  }
+  #vent .ve-label {
+    font-size: 12px;
+  }
+  #vent .ve-duct {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 14px;
+  }
+  #vent .ve-duct .ve-label:nth-child(odd):not(:nth-child(1)),
+  #vent .ve-duct .ve-label:nth-child(4) {
+    text-align: right;
+  }
+  #vent .ve-output {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0 0;
+    border-top: 1px solid var(--ve-edge);
+  }
+  #vent .ve-equip,
+  #vent .ve-record {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  #vent .ve-equip .ve-point,
+  #vent .ve-equip .ve-label:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  #vent .ve-equip + .ve-equip {
+    border-top: 1px solid var(--ve-edge);
+  }
+}
+@media screen and (max-width: 490px) {
+  #vent .ve-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #vent .ve-flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(45px, 0.68fr);
+    gap: 6px;
+  }
+  #vent .ve-flow .ve-point {
+    grid-column: 1/-1;
+    gap: 8px;
+  }
+  #vent .ve-caption.ve-flow span:first-child {
+    display: none;
+  }
+  #vent .ve-flow:not(.ve-caption) {
+    padding: 10px 12px;
+  }
+  #vent .ve-head .ve-go {
+    border: 0;
+    background: none;
+    min-height: 35px;
+    padding: 3px 0;
+  }
+  #vent .ve-metric {
+    font-size: 12px;
+  }
+  #vent .ve-metric b {
+    font-size: 15px;
+  }
+  #vent .ve-faint {
+    font-size: 13px;
+  }
+  #vent .ve-title h3 {
+    font-size: 16px;
+  }
+  #vent .ve-title .ve-go {
+    padding: 5px 7px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+@media print {
+  #vent {
+    max-width: none;
+    margin: 0;
+    padding: 3mm 0;
+    width: 100%;
+    font-size: 10pt;
+  }
+  #vent .ve-go,
+  #vent .ve-info,
+  #vent .ve-id svg,
+  #vent input,
+  #vent select {
+    display: none !important;
+  }
+  #vent .ve-paper {
+    display: block;
+    color: var(--ink);
+    font-size: 10pt;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  #vent .ve-label > .ve-paper,
+  #vent .ve-num .ve-paper {
+    text-align: right;
+  }
+  #vent .ve-head,
+  #vent .ve-summary,
+  #vent .ve-totals,
+  #vent .ve-body {
+    margin: 0 0 3mm;
+  }
+  #vent .ve-head h2 {
+    font-size: 15pt;
+  }
+  #vent .ve-metric b,
+  #vent .ve-totals b {
+    font-size: 13pt;
+  }
+  #vent .ve-status,
+  #vent .ve-body p,
+  #vent .ve-hint,
+  #vent .ve-head p {
+    font-size: 9pt;
+    margin-top: 1mm;
+  }
+  #vent .ve-summary,
+  #vent .ve-title,
+  #vent .ve-body,
+  #vent .ve-totals {
+    padding: 2mm 3mm;
+  }
+  #vent .ve-body {
+    margin-top: 3mm;
+    break-inside: avoid;
+  }
+  #vent .ve-box {
+    border-radius: 2mm;
+  }
+  #vent .ve-row {
+    padding: 1.65mm 3mm;
+    break-inside: avoid;
+  }
+  #vent .ve-title,
+  #vent .ve-caption {
+    break-after: avoid;
+  }
+  #vent .ve-title h3,
+  #vent .ve-body h3 {
+    font-size: 11pt;
+  }
+  #vent .ve-id {
+    min-height: 0;
+    padding: 0.6mm 1.7mm;
+    font-size: 10pt;
+  }
+  #vent .ve-equip,
+  #vent .ve-record {
+    padding: 2mm 0;
+    gap: 3mm;
+    margin-bottom: 0;
+  }
+  #vent .ve-equip .ve-control,
+  #vent .ve-record .ve-control {
+    margin-top: 1mm;
+  }
+  #vent .ve-sign {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10mm;
+    break-inside: avoid;
+    padding: 6mm 0 3mm;
+    font-weight: 400;
+  }
+}

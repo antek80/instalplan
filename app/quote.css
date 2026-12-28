@@ -1,0 +1,1155 @@
+/* Edytor wyceny */
+#quote {
+  --qt-col: minmax(0, 1fr) clamp(74px, 7vw, 100px) 57px clamp(99px, 9vw, 126px) clamp(96px, 9.5vw, 142px) 32px;
+  --qt-gap: 10px;
+  --qt-pad: 20px;
+  --qt-faint: #f5f8f7;
+  --qt-edge: #dbe5e4;
+  width: 100%;
+  max-width: 1230px;
+  margin: 0 auto 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#quote .qt-paper {
+  display: none;
+}
+#quote .qt-header,
+#quote .qt-group-head,
+#quote .qt-modal-head,
+#quote .qt-modal-actions,
+#quote .qt-commands,
+#quote .qt-subsum,
+#quote .qt-select-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#quote .qt-header {
+  padding: 9px 0 18px;
+  flex-wrap: wrap;
+}
+#quote .qt-header > div:first-child {
+  flex: 1;
+  min-width: 235px;
+}
+#quote .qt-header h2 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  letter-spacing: -0.032em;
+  margin: 4px 0 5px;
+}
+#quote .qt-header p {
+  font-size: 14px;
+}
+#quote .qt-kicker,
+#quote .qt-candidate b {
+  color: var(--green);
+  font:
+    600 12px/1.28 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+#quote .qt-commands {
+  justify-content: flex-start;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+#quote .qt-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  color: var(--ink);
+  border: 1px solid #cad9d9;
+  background: #fff;
+  gap: 7px;
+  line-height: 1.28;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+#quote .qt-button svg {
+  width: 17px;
+  height: 17px;
+}
+#quote .qt-primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+#quote .qt-accent {
+  background: var(--mint);
+  border-color: #bdded4;
+  color: var(--green);
+}
+#quote .qt-link,
+#quote .qt-back-qty {
+  display: inline-flex;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+  gap: 5px;
+  min-height: 31px;
+}
+#quote .qt-link:hover,
+#quote .qt-back-qty:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#quote .qt-help {
+  font-size: 13px;
+  line-height: 1.48;
+}
+#quote .qt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(274px, 24vw, 316px);
+  gap: 20px;
+  align-items: start;
+}
+#quote .qt-lines,
+#quote .qt-side {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#quote .qt-side {
+  position: sticky;
+  top: 15px;
+}
+#quote .qt-group,
+#quote .qt-sum-card,
+#quote .qt-info {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 6px #143b4104;
+  overflow: hidden;
+}
+#quote .qt-group-head {
+  padding: 12px var(--qt-pad);
+}
+#quote .qt-group-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.02em;
+}
+#quote .qt-group-head h3 span {
+  color: var(--sub);
+  background: #eff4f3;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+#quote .qt-empty {
+  font-size: 14px;
+  padding: 0 var(--qt-pad) 17px;
+}
+#quote .qt-columns,
+#quote .qt-row {
+  display: grid;
+  align-items: start;
+  grid-template-columns: var(--qt-col);
+  gap: var(--qt-gap);
+  padding: 12px var(--qt-pad);
+  min-width: 0;
+}
+#quote .qt-columns {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--qt-faint);
+  border-block: 1px solid var(--qt-edge);
+  color: var(--sub);
+  padding-block: 8px;
+}
+#quote .qt-columns span:nth-child(2),
+#quote .qt-columns span:nth-child(n + 4) {
+  text-align: right;
+}
+#quote .qt-columns span:nth-child(3) {
+  text-align: center;
+}
+#quote .qt-row + .qt-row {
+  border-top: 1px solid var(--qt-edge);
+}
+#quote .qt-row:focus-within {
+  background: #f8fcfb;
+}
+#quote .qt-row > * {
+  min-width: 0;
+}
+#quote .qt-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#quote .qt-source {
+  display: flex;
+  align-items: center;
+  gap: 3px 10px;
+  flex-wrap: wrap;
+}
+#quote .qt-source > span:not(.qt-origin) {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+#quote .qt-origin {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--green);
+  padding: 1px 5px;
+}
+#quote .qt-b-e {
+  color: #8f5100;
+}
+#quote .qt-b-h {
+  color: #175da4;
+}
+#quote .qt-change {
+  background: #fff0dd;
+  color: #86460c;
+  padding: 3px 6px;
+  min-height: 25px;
+  border: 0;
+  font-size: 12px;
+}
+#quote .qt-back-qty {
+  min-height: 22px;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+#quote .qt-back-qty svg {
+  width: 14px;
+  height: 14px;
+}
+#quote .qt-edit {
+  display: block;
+  min-width: 0;
+}
+#quote .qt-edit span,
+#quote .qt-unit-static span,
+#quote .qt-amount span {
+  display: none;
+}
+#quote .qt-edit input[type='text'] {
+  min-height: 37px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #ccdadc;
+  border-radius: 6px;
+  line-height: 1.4;
+  font-size: 14px;
+  background: #fff;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+#quote .qt-edit input[aria-invalid='true'] {
+  border-color: #bd6d46;
+  background: #fffbf6;
+}
+#quote .qt-edit input:focus {
+  border-color: var(--green);
+  outline: 2px solid #19887536;
+  outline-offset: 1px;
+}
+#quote .qt-label input[type='text'],
+#quote .qt-ref input[type='text'] {
+  border-color: transparent;
+  padding-inline: 4px;
+  font-weight: 600;
+  background: transparent;
+}
+#quote .qt-ref {
+  width: 100%;
+}
+#quote .qt-ref input[type='text'] {
+  font-weight: 400;
+  color: var(--sub);
+  font-size: 12.5px;
+  min-height: 24px;
+  padding-block: 2px;
+}
+#quote .qt-label input[type='text']:hover,
+#quote .qt-ref input[type='text']:hover {
+  border-color: #ccdadc;
+}
+#quote .qt-label input[type='text']:focus,
+#quote .qt-ref input[type='text']:focus {
+  border-color: var(--green);
+  background: #fff;
+}
+#quote .qt-edit input::placeholder {
+  font-size: 12px;
+  color: #6b8088;
+}
+#quote .qt-qty input,
+#quote .qt-price input,
+#quote .qt-amount {
+  text-align: right;
+}
+#quote .qt-unit-static,
+#quote .qt-amount {
+  text-align: center;
+  font-size: 14px;
+  min-height: 37px;
+  padding: 8px 0;
+}
+#quote .qt-unit input[type='text'] {
+  text-align: center;
+  padding-inline: 2px;
+}
+#quote .qt-amount {
+  text-align: right;
+}
+#quote .qt-amount strong {
+  font-weight: 650;
+}
+#quote .qt-delete {
+  width: 32px;
+  min-height: 36px;
+  border: 0;
+  padding: 6px;
+  background: transparent;
+  color: var(--sub);
+}
+#quote .qt-delete:hover {
+  background: #fff1e9;
+  color: #9e3b24;
+}
+#quote .qt-danger {
+  background: #a03825;
+  border-color: #a03825;
+  color: #fff;
+}
+#quote .qt-error {
+  color: #914119;
+  font-size: 12.5px;
+  grid-column: 1/-1;
+}
+#quote .qt-row.qt-stale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--qt-edge);
+}
+#quote .qt-missing {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+}
+#quote .qt-missing b {
+  font-size: 14px;
+}
+#quote .qt-missing .qt-origin {
+  padding: 0;
+}
+#quote .qt-missing .qt-link {
+  grid-column: 2;
+  grid-row: 1/4;
+}
+#quote .qt-review,
+#quote .qt-warning {
+  color: #854011;
+  border: 1px solid #f1dfbf;
+  justify-content: flex-start;
+  text-align: left;
+  background: #fff6e8;
+  padding: 12px 15px;
+  border-radius: 9px;
+}
+#quote .qt-hero {
+  padding: 22px 21px 17px;
+  background: var(--nav);
+  color: #e5f7f5;
+}
+#quote .qt-hero > span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+#quote .qt-hero strong {
+  display: block;
+  margin: 4px 0 17px;
+  font-size: clamp(23px, 2.25vw, 30px);
+  letter-spacing: -0.033em;
+  line-height: 1.2;
+  color: white;
+}
+#quote .qt-progress {
+  height: 4px;
+  background: #ffffff30;
+  overflow: hidden;
+  border-radius: 4px;
+}
+#quote .qt-progress i {
+  display: block;
+  background: #70d6b8;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.15s;
+}
+#quote .qt-hero small {
+  display: block;
+  color: #ceeee5;
+  margin-top: 8px;
+}
+#quote .qt-sum-body,
+#quote .qt-info {
+  padding: 16px 19px 18px;
+}
+#quote .qt-subsum {
+  padding: 2px 0;
+  font-size: 14px;
+  color: var(--sub);
+  gap: 8px;
+}
+#quote .qt-subsum b {
+  font-weight: 650;
+  color: var(--ink);
+  text-align: right;
+}
+#quote .qt-attention {
+  margin-top: 7px;
+  min-height: 30px;
+  font-size: 13px;
+  padding: 6px 9px;
+  width: 100%;
+  background: #fff6e8;
+  color: #8d460b;
+  border: none;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  text-align: left;
+}
+#quote .qt-attention svg {
+  height: 15px;
+  width: 15px;
+}
+#quote .qt-actions {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+#quote .qt-actions .qt-button {
+  min-height: 42px;
+}
+#quote .qt-sum-body p {
+  margin: 11px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+#quote .qt-info h3 {
+  font-size: 16px;
+}
+#quote .qt-info p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.47;
+  white-space: pre-wrap;
+}
+#quote .qt-info b {
+  font-size: 13px;
+  display: block;
+  margin-top: 9px;
+}
+#quote .qt-info .qt-link {
+  margin-top: 10px;
+}
+#quote .qt-dialog {
+  width: min(94vw, 680px);
+  max-width: 94vw;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+}
+#quote .qt-dialog[open],
+#quote .qt-dialog form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#quote .qt-modal-head,
+#quote .qt-modal-actions {
+  padding: 13px 22px;
+  flex: none;
+}
+#quote .qt-modal-head {
+  border-bottom: 1px solid var(--qt-edge);
+}
+#quote .qt-modal-head h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+#quote .qt-modal-body {
+  min-height: 0;
+  padding: 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#quote .qt-modal-body p {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+#quote .qt-modal-body p:last-child {
+  margin-bottom: 0;
+}
+#quote .qt-modal-actions {
+  border-top: 1px solid var(--qt-edge);
+  justify-content: flex-end;
+}
+#quote .qt-form-row {
+  display: grid;
+  gap: 0 15px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#quote .qt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 7px 0;
+}
+#quote .qt-field span {
+  font-weight: 600;
+}
+#quote .qt-field input,
+#quote .qt-field textarea {
+  display: block;
+  font:
+    400 14px/1.45 'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+  min-height: 40px;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #bcced1;
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+#quote .qt-field textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+#quote .qt-field textarea:focus-visible {
+  outline: 3px solid #e08b36;
+  outline-offset: 2px;
+}
+#quote .qt-select-all {
+  margin: 14px 0 7px;
+}
+#quote .qt-candidate {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid var(--qt-edge);
+  cursor: pointer;
+  font-size: 14px;
+}
+#quote .qt-candidate input {
+  flex: none;
+  margin: 3px 0;
+}
+#quote .qt-candidate b {
+  display: block;
+  font-size: 11.5px;
+  margin-bottom: 4px;
+}
+#quote .qt-candidate small {
+  display: block;
+  margin-top: 3px;
+}
+#quote .qt-aligned {
+  padding: 14px;
+  color: var(--green);
+  background: var(--mint);
+  border-radius: 8px;
+}
+@media screen and (max-width: 1120px) {
+  #quote {
+    --qt-pad: 14px;
+    --qt-gap: 7px;
+    --qt-col: minmax(0, 1fr) 78px 52px 97px 100px 30px;
+  }
+  #quote .qt-layout {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) 255px;
+  }
+  #quote .qt-sum-body,
+  #quote .qt-info {
+    padding: 14px;
+  }
+  #quote .qt-hero {
+    padding: 18px 15px;
+  }
+  #quote .qt-actions .qt-button {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+}
+@media screen and (max-width: 940px) {
+  #quote .qt-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #quote .qt-side {
+    position: static;
+    order: -1;
+  }
+  #quote .qt-info {
+    display: none;
+  }
+  #quote .qt-sum-card {
+    display: grid;
+    grid-template-columns: 31% 1fr;
+  }
+  #quote .qt-sum-body {
+    display: grid;
+    gap: 7px 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  #quote .qt-sum-body > * {
+    margin-top: 0;
+  }
+  #quote .qt-actions {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+  }
+  #quote .qt-sum-body p {
+    grid-column: 1/-1;
+    margin-top: 0;
+  }
+  #quote .qt-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media screen and (max-width: 700px) {
+  #quote {
+    --qt-pad: 13px;
+  }
+  #quote .qt-header {
+    display: block;
+    padding: 7px 0 14px;
+  }
+  #quote .qt-header h2 {
+    font-size: 22px;
+  }
+  #quote .qt-commands {
+    margin-top: 12px;
+  }
+  #quote .qt-commands .qt-button {
+    flex: 1;
+    padding-inline: 6px;
+    font-size: 13px;
+    min-height: 42px;
+  }
+  #quote .qt-layout,
+  #quote .qt-lines {
+    gap: 12px;
+  }
+  #quote .qt-sum-card {
+    display: block;
+  }
+  #quote .qt-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 13px var(--qt-pad);
+    gap: 6px 12px;
+  }
+  #quote .qt-hero strong {
+    font-size: 21px;
+    margin: 0;
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 47vw;
+    text-align: right;
+  }
+  #quote .qt-progress {
+    align-self: center;
+  }
+  #quote .qt-hero small {
+    margin: 0;
+    font-size: 12px;
+    text-align: right;
+  }
+  #quote .qt-sum-body {
+    padding: 11px var(--qt-pad);
+    gap: 6px 9px;
+  }
+  #quote .qt-subsum {
+    font-size: 12px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  #quote .qt-subsum b {
+    font-size: 13px;
+  }
+  #quote .qt-actions {
+    gap: 7px;
+  }
+  #quote .qt-actions .qt-button,
+  #quote .qt-attention {
+    font-size: 12.5px;
+    min-height: 42px;
+    gap: 3px;
+  }
+  #quote .qt-sum-body p {
+    font-size: 12px;
+  }
+  #quote .qt-group-head {
+    gap: 7px;
+    padding-block: 9px;
+    border-bottom: 1px solid var(--qt-edge);
+    background: var(--qt-faint);
+  }
+  #quote .qt-group-head h3 {
+    gap: 5px;
+    font-size: 16px;
+  }
+  #quote .qt-group-head .qt-link {
+    font-size: 12.5px;
+    min-height: 37px;
+  }
+  #quote .qt-empty {
+    padding-block: 12px;
+    font-size: 13px;
+  }
+  #quote .qt-columns {
+    display: none;
+  }
+  #quote .qt-row {
+    grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1.3fr) minmax(0, 1.22fr);
+    gap: 8px;
+    position: relative;
+  }
+  #quote .qt-name {
+    grid-column: 1/-1;
+    padding-right: 37px;
+  }
+  #quote .qt-row > .qt-delete {
+    position: absolute;
+    top: 10px;
+    right: 9px;
+    width: 36px;
+    height: 40px;
+  }
+  #quote .qt-edit > span,
+  #quote .qt-unit-static > span,
+  #quote .qt-amount > span {
+    display: block;
+    color: var(--sub);
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  #quote .qt-name .qt-edit > span {
+    display: none;
+  }
+  #quote .qt-edit input[type='text'],
+  #quote .qt-field input,
+  #quote .qt-field textarea {
+    min-height: 40px;
+    font-size: 16px;
+  }
+  #quote .qt-label input[type='text'] {
+    padding-left: 0;
+  }
+  #quote .qt-ref input[type='text'] {
+    padding: 4px 0;
+    min-height: 29px;
+    font-size: 15px;
+  }
+  #quote .qt-ref input[type='text']::placeholder {
+    font-size: 13px;
+  }
+  #quote .qt-origin {
+    padding: 0;
+  }
+  #quote .qt-qty input[type='text'],
+  #quote .qt-price input[type='text'] {
+    padding: 7px 4px;
+  }
+  #quote .qt-qty input {
+    text-align: left;
+  }
+  #quote .qt-price {
+    text-align: right;
+  }
+  #quote .qt-amount,
+  #quote .qt-unit-static {
+    padding: 0;
+    font-size: 13px;
+  }
+  #quote .qt-amount strong {
+    display: block;
+    padding-top: 10px;
+  }
+  #quote .qt-unit-static > span {
+    margin-bottom: 14px;
+  }
+  #quote .qt-unit {
+    text-align: center;
+  }
+  #quote .qt-missing {
+    display: block;
+    padding-right: 36px;
+  }
+  #quote .qt-missing > * {
+    display: block;
+    margin-top: 4px;
+  }
+  #quote .qt-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #quote .qt-modal-head,
+  #quote .qt-modal-body,
+  #quote .qt-modal-actions {
+    padding: 12px 15px;
+  }
+  #quote .qt-modal-body {
+    padding-block: 14px;
+  }
+}
+@media screen and (max-width: 380px) {
+  #quote .qt-commands .qt-button,
+  #quote .qt-group-head .qt-link {
+    font-size: 12px;
+  }
+  #quote .qt-commands svg,
+  #quote .qt-actions svg {
+    display: none;
+  }
+  #quote .qt-row {
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1.25fr) minmax(0, 1.09fr);
+    gap: 6px;
+  }
+  #quote .qt-attention {
+    grid-column: 1/-1;
+  }
+}
+
+/* Nazwana strona obejmuje wyłącznie wydruk aktywnej wyceny. */
+@page oferta {
+  size: A4 portrait;
+  margin: 14mm;
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font:
+      8pt Consolas,
+      monospace;
+    color: #45616c;
+  }
+}
+@media print {
+  body.quoting,
+  body.quoting #workspace,
+  body.quoting #quote,
+  body.quoting #quote .qt-paper {
+    page: oferta;
+  }
+  body.quoting #choose,
+  body.quoting #workspace > :not(#quote),
+  body.quoting #quote > .qt-ui,
+  body.quoting #quote > dialog,
+  body.quoting .onlyprint {
+    display: none !important;
+  }
+  body.quoting #workspace,
+  body.quoting #quote {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body.quoting #quote .qt-paper {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font:
+      10pt/1.35 'Segoe UI',
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: #112f3a;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #quote .qt-paper p {
+    margin: 0;
+    color: #3b5965;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+  #quote .qt-phead,
+  #quote .qt-pintro,
+  #quote .qt-pmeta,
+  #quote .qt-ptop,
+  #quote .qt-pterms,
+  #quote .qt-pheading,
+  #quote .qt-pconditions,
+  #quote .qt-pfoot {
+    break-inside: avoid;
+  }
+  #quote .qt-phead,
+  #quote .qt-ptop,
+  #quote .qt-pheading,
+  #quote .qt-pfoot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6mm;
+  }
+  #quote .qt-phead {
+    padding: 0 0 4mm;
+    border-bottom: 0.45mm solid #112f3a;
+    text-align: right;
+  }
+  #quote .qt-phead > div {
+    max-width: 102mm;
+  }
+  #quote .qt-phead img {
+    max-width: 59mm;
+    height: 10mm;
+    object-fit: contain;
+    object-position: left center;
+  }
+  #quote .qt-phead b {
+    font:
+      700 10.5pt/1.25 Consolas,
+      monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.6pt;
+  }
+  #quote .qt-phead p {
+    font-size: 9pt;
+    margin-top: 1mm;
+  }
+  #quote .qt-pintro {
+    padding: 5mm 0 4.5mm;
+  }
+  #quote .qt-pintro h2 {
+    font-size: 23pt;
+    line-height: 1.14;
+    letter-spacing: -0.65pt;
+    text-wrap: pretty;
+  }
+  #quote .qt-pintro p {
+    font-size: 11pt;
+    font-weight: 600;
+    margin-top: 1.6mm;
+  }
+  #quote .qt-pmeta {
+    display: flex;
+    gap: 6mm;
+    margin: 0 0 5mm;
+  }
+  #quote .qt-pmeta > div {
+    flex: 1;
+    min-width: 0;
+  }
+  #quote .qt-pmeta > div:nth-child(3) {
+    flex: 0 0 32mm;
+    text-align: right;
+  }
+  #quote .qt-pmeta b {
+    display: block;
+    color: #006f63;
+    text-transform: uppercase;
+    font:
+      700 8.6pt Consolas,
+      monospace;
+    letter-spacing: 0.6pt;
+  }
+  #quote .qt-pmeta strong {
+    display: block;
+    font-weight: 600;
+    margin-top: 1mm;
+  }
+  #quote .qt-pmeta p {
+    font-size: 9pt;
+    margin-top: 1mm;
+  }
+  #quote .qt-ptop {
+    padding: 4.5mm 5mm;
+    background: #0d323f;
+    border: 0.3mm solid #0d323f;
+    color: white;
+    line-height: 1.3;
+  }
+  #quote .qt-ptop > div {
+    font-size: 11pt;
+    flex: 1;
+  }
+  #quote .qt-ptop small {
+    display: block;
+    color: #d6f1ea;
+    font-size: 9pt;
+    margin-top: 1.4mm;
+  }
+  #quote .qt-ptop strong {
+    font-size: 22pt;
+    letter-spacing: -0.4pt;
+    line-height: 1.25;
+    max-width: 107mm;
+    text-align: right;
+  }
+  #quote .qt-ptop .qt-psmall {
+    font-size: 16pt;
+  }
+  #quote .qt-paper .qt-pdraft {
+    font-size: 8.7pt;
+    font-weight: 600;
+    color: #803d15;
+    margin-top: 2mm;
+  }
+  #quote .qt-pheading {
+    padding: 5mm 0 2mm;
+    break-after: avoid;
+  }
+  #quote .qt-pheading h3 {
+    font-size: 14pt;
+  }
+  #quote .qt-pheading span {
+    font-size: 9pt;
+    color: #536c74;
+  }
+  #quote .qt-ptable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9.5pt;
+    line-height: 1.28;
+  }
+  #quote .qt-ptable thead {
+    display: table-header-group;
+  }
+  #quote .qt-ptable tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #quote .qt-ptable td,
+  #quote .qt-ptable th {
+    text-align: right;
+    vertical-align: middle;
+    padding: 2mm 0.7mm;
+    border-bottom: 0.18mm solid #d5e0e1;
+  }
+  #quote .qt-ptable td:first-child,
+  #quote .qt-ptable th:first-child {
+    text-align: left;
+  }
+  #quote .qt-ptable td:last-child {
+    font-weight: 600;
+  }
+  #quote .qt-ptable thead th {
+    padding-top: 1.5mm;
+    color: #47636c;
+    font-size: 8.8pt;
+    font-weight: 600;
+    border-bottom: 0.35mm solid #112f3a;
+  }
+  #quote .qt-ptable small {
+    display: block;
+    color: #536c74;
+    font-size: 7.8pt;
+    margin-top: 0.7mm;
+  }
+  #quote .qt-ptable .qt-pgroup {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  #quote .qt-ptable .qt-pgroup th {
+    background: #edf5f2;
+    color: #006f63;
+    font-size: 9.8pt;
+    border-bottom: 0;
+  }
+  #quote .qt-ptable .qt-pgroup th:last-child {
+    color: #112f3a;
+  }
+  #quote .qt-ptable .qt-pref {
+    font:
+      8.6pt/1.28 Consolas,
+      monospace;
+    color: #405d68;
+  }
+  #quote .qt-ptable .qt-psum {
+    break-before: avoid;
+  }
+  #quote .qt-ptable .qt-psum th {
+    font-size: 11.5pt;
+    padding-block: 2.6mm;
+    border-block: 0.4mm solid #112f3a;
+  }
+  #quote .qt-pterms {
+    display: flex;
+    gap: 6mm;
+    margin: 6mm 0 0;
+  }
+  #quote .qt-pterms > div {
+    flex: 1;
+    min-width: 0;
+  }
+  #quote .qt-pterms > div + div {
+    padding-left: 6mm;
+    border-left: 0.25mm solid #cad9d9;
+  }
+  #quote .qt-pterms h3,
+  #quote .qt-pconditions h3 {
+    font-size: 11pt;
+    letter-spacing: -0.12pt;
+    margin: 0 0 1.4mm;
+  }
+  #quote .qt-pconditions {
+    margin-top: 5mm;
+    padding: 3.3mm 4mm;
+    background: #f1f6f5;
+  }
+  #quote .qt-pconditions h3 {
+    font-size: 10pt;
+  }
+  #quote .qt-pfoot {
+    padding-top: 2.5mm;
+    margin-top: 6mm;
+    border-top: 0.32mm solid #112f3a;
+    font-size: 8.5pt;
+    break-after: avoid;
+  }
+  #quote .qt-pfoot span {
+    font-family: Consolas, monospace;
+  }
+}

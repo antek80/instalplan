@@ -1,0 +1,1253 @@
+:root {
+  --cc: #9b5208;
+  --ccdark: #713d0f;
+  --cclight: #fff2dc;
+}
+#eNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-bottom-color: #cddcdc;
+  background: white;
+  border-radius: 12px 12px 0 0;
+}
+#eNav button {
+  font-size: 14px;
+  color: var(--sub);
+  padding: 11px 15px 10px;
+  min-height: 42px;
+  border-bottom: 3px solid transparent;
+  position: relative;
+  bottom: -1px;
+}
+#eNav button[aria-pressed='true'] {
+  color: var(--cc);
+  border-bottom-color: var(--cc);
+}
+#eNav button:hover {
+  background: #f5f8f7;
+}
+#eNav button svg {
+  width: 18px;
+  height: 18px;
+}
+#eCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 19px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #49636b;
+  background: #e8f1f1;
+  padding: 2px 6px;
+}
+#eNav button[aria-pressed='true'] #eCount {
+  background: var(--cclight);
+  color: var(--cc);
+}
+.eRight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--sub);
+  padding-right: 7px;
+}
+.eRight .dot {
+  background: #c0853a;
+}
+#workspace.elMode .desk {
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+}
+#workspace.elMode #board {
+  height: clamp(355px, calc(100dvh - 350px), 1100px);
+}
+.tools .tool.wire {
+  background: #fff1d9;
+  color: #914909;
+}
+#sheet[data-mode='wire'] {
+  cursor: crosshair;
+}
+#sheet[data-mode='wire'] [data-id] {
+  cursor: pointer;
+}
+#sheet[data-mode='wire'] [data-id]:hover .halo {
+  opacity: 1;
+}
+#electric {
+  background: white;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  min-height: 420px;
+  padding: 19px 22px 18px;
+  font-size: 14px;
+}
+.eBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.eBar .spaced {
+  flex-wrap: wrap;
+}
+.eBar h2 {
+  font-size: 21px;
+}
+.eBar select {
+  max-width: 230px;
+  padding: 6px 11px;
+  min-height: 36px;
+  font-size: 13px;
+  width: auto;
+}
+.eBar .mark {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.eCap {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.25px;
+  color: var(--sub);
+}
+.eBtns {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.eBtns .btn.sm {
+  padding: 7px 10px;
+  font-size: 12.8px;
+  min-height: 35px;
+}
+.eBtns .btn svg {
+  width: 17px;
+}
+.eBoxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 15px 0;
+}
+.eBox {
+  background: #f3f7f6;
+  padding: 13px 15px;
+  border-radius: 9px;
+  min-width: 0;
+}
+.eBox .eCap {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.eBox strong {
+  display: block;
+  font-weight: 650;
+  font-size: 22px;
+  letter-spacing: -0.4px;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+.eBox small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.eBox.main {
+  background: var(--nav);
+  color: white;
+}
+.eBox.main small,
+.eBox.main .eCap {
+  color: #c6ddd9;
+}
+.eColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.eColumns > * {
+  min-width: 0;
+}
+.eCont {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.eTable,
+.eLine {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 44px minmax(73px, 1fr) minmax(67px, 0.8fr) minmax(70px, 1fr) minmax(
+      54px,
+      0.9fr
+    ) 12px;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  width: 100%;
+  padding: 11px 14px;
+}
+.eTable {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sub);
+  background: #f7f9f9;
+}
+.eLine {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 66px;
+  position: relative;
+}
+.eLine[aria-pressed='true'] {
+  background: #eef8f5;
+  box-shadow: inset 4px 0 var(--green);
+}
+.eLine:hover {
+  background: #f4f9f8;
+}
+.eLine:hover:not(:disabled) {
+  filter: none;
+}
+.eLine svg {
+  width: 14px;
+  height: 14px;
+  color: var(--sub);
+}
+.eLine span {
+  overflow-wrap: anywhere;
+}
+.eLine strong {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 3px;
+  font-size: 13px;
+  letter-spacing: -0.08px;
+}
+.eLine small {
+  font-weight: 400;
+  font-size: 11.8px;
+  line-height: 1.36;
+  display: block;
+  margin-top: 3px;
+}
+.eLine .val {
+  font:
+    600 13.5px/1.3 Consolas,
+    monospace;
+}
+.eSide {
+  background: #fafcfb;
+  border: 1px solid #d5e0e1;
+  border-radius: 11px;
+  padding: 16px 18px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.eSide h3 {
+  margin: 2px 0 9px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.eSide h4,
+.eTitle {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 0 0 7px;
+}
+.eSide .chip {
+  font-family: Consolas, monospace;
+  margin-bottom: 3px;
+  color: var(--green);
+  font-weight: 700;
+}
+.eSub {
+  font-size: 12.5px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+.eSub.hint {
+  background: #f7f3e8;
+  color: #78511c;
+  padding: 10px 12px;
+  border-radius: 7px;
+}
+.eDiv {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.eTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.eTag {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 9px;
+  line-height: 1.2;
+  color: #233f46;
+  font-weight: 550;
+  font-size: 12.5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.eTag span {
+  min-width: 0;
+  word-break: break-word;
+}
+.eTag:hover {
+  background: var(--mint);
+}
+.eLink {
+  font-size: 12.8px;
+  color: var(--green);
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 31px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.eLink svg {
+  width: 16px;
+  height: 16px;
+}
+.eLink:hover {
+  text-decoration: underline;
+}
+.missing {
+  color: #914c19 !important;
+}
+.defn {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 13px;
+  min-width: 0;
+}
+.defn span {
+  color: var(--sub);
+  min-width: 0;
+}
+.defn b {
+  font-weight: 600;
+  text-align: right;
+  max-width: 60%;
+  overflow-wrap: anywhere;
+}
+.eOverview {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.eOverview button {
+  display: inline-flex;
+  gap: 7px;
+  border-radius: 8px;
+  background: #fff2de;
+  padding: 7px 10px;
+  font-size: 12.7px;
+  color: var(--ccdark);
+}
+.eEmpty {
+  min-height: 295px;
+  padding: 32px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.eEmpty .tile {
+  width: 55px;
+  height: 55px;
+  color: var(--cc);
+  background: var(--cclight);
+}
+.eEmpty .tile svg {
+  width: 29px;
+  height: 29px;
+}
+.eEmpty p {
+  max-width: 480px;
+}
+.eEmpty h2 {
+  font-size: 23px;
+}
+.eFoot {
+  font-size: 12px;
+  color: var(--sub);
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eFoot a {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+}
+.eCheck {
+  margin-top: 10px;
+}
+.eCheck summary {
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--green);
+  line-height: 1.5;
+  padding: 4px 0;
+}
+.eCheck ul {
+  padding-left: 17px;
+  margin: 7px 0 3px;
+}
+.eCheck li {
+  margin: 6px 0;
+  font-size: 12.5px;
+}
+.ePanelControls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.ePanelControls .btn.sm {
+  font-size: 13px;
+  padding: 7px 11px;
+}
+.ePanelControls .btn svg {
+  height: 17px;
+  width: 17px;
+}
+.eMiniCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  background: #f6f8f8;
+  padding: 11px 12px;
+  border-radius: 8px;
+}
+.eMiniCard b {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.eMiniCard p {
+  font-size: 12px;
+}
+.eMiniCard .spaced {
+  flex-wrap: wrap;
+}
+.eMiniCard .eLink {
+  min-height: 23px;
+  font-size: 12.5px;
+}
+#edlg {
+  width: min(94vw, 630px);
+  padding: 0;
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+#edlg #eForm {
+  padding: 0 24px;
+}
+#edlg .emhead {
+  padding: 18px 24px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+#edlg h2 {
+  font-size: 21px;
+}
+#edlg .flex.end {
+  margin: 6px -24px 0;
+  padding: 13px 24px;
+  border-top: 1px solid var(--line);
+  background: white;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+#eFields {
+  padding: 12px 0 6px;
+}
+.efRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.efRow.tri {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.efRow > label {
+  min-width: 0;
+}
+.efRow.start {
+  align-items: start;
+}
+#eFields .formlabel {
+  margin-top: 5px;
+  margin-bottom: 8px;
+  font-size: 13.2px;
+  font-weight: 600;
+  color: #304e59;
+}
+#eFields input,
+#eFields select {
+  font-size: 14.5px;
+}
+#eFields .formlabel small {
+  font-weight: 400;
+  line-height: 1.25;
+  font-size: 12px;
+}
+#edlg p {
+  font-size: 13px;
+  line-height: 1.42;
+}
+#edlg .infoNote {
+  margin: 11px 0;
+}
+.efGroup {
+  margin: 11px 0;
+  background: #f5f8f7;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+.efGroup summary {
+  font-size: 14px;
+  font-weight: 620;
+  cursor: pointer;
+  color: var(--green);
+  padding: 2px 0;
+}
+.efGroup[open] summary {
+  margin-bottom: 10px;
+}
+#eFields h3 {
+  font-size: 14px;
+  margin: 12px 0 7px;
+}
+.efChoice {
+  padding: 10px 12px;
+  background: #f4f7f6;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.efChoice input {
+  margin: 0;
+}
+.efChoice label {
+  cursor: pointer;
+}
+.efChoice input[type='checkbox'] {
+  flex-shrink: 0;
+}
+.eDel {
+  color: #973811;
+  font-size: 12.5px;
+  padding: 7px 6px;
+}
+.eDel:hover {
+  background: #faeee6;
+  border-radius: 6px;
+}
+
+#sheet .node.offCircuit {
+  opacity: 0.23;
+}
+#sheet .node.onCircuit .halo {
+  opacity: 0.7;
+}
+#sheet .node.onCircuit.selected .halo {
+  opacity: 1;
+}
+#sheet[data-mode='wire'] .node.offCircuit:hover {
+  opacity: 0.85;
+}
+.phaseBars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.phaseBars > div {
+  display: grid;
+  grid-template-columns: 20px auto minmax(50px, max-content);
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.phaseBars b {
+  font-weight: 550;
+  min-width: 50px;
+  text-align: right;
+}
+.meter {
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #d9e3e3;
+}
+.meter i {
+  height: 100%;
+  display: block;
+  background: #0a8172;
+  border-radius: 3px;
+}
+.phaseBars > div:nth-child(2) i {
+  background: #ce843a;
+}
+.phaseBars > div:last-child i {
+  background: #356e9f;
+}
+.eRail {
+  margin-bottom: 14px;
+  padding: 13px 15px 15px;
+  border: 1px solid #d5dfe0;
+  border-radius: 10px;
+  background: #f5f8f8;
+  overflow: hidden;
+}
+.eRail > .between {
+  margin-bottom: 12px;
+  color: #294a55;
+  font-size: 13px;
+}
+.eRail > .between small {
+  font-size: 12px;
+}
+.eScroll {
+  overflow: auto;
+  max-width: 100%;
+  scrollbar-width: thin;
+  padding: 1px 1px 4px;
+}
+.rail {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  min-width: calc(var(--cols) * 46px);
+  gap: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 37%,
+    #b4c3c6 38%,
+    #e0e9ea 44%,
+    #fdfefe 50%,
+    #d1e0e1 60%,
+    #a2b7bc 62%,
+    transparent 63%
+  );
+  isolation: isolate;
+}
+.rail button,
+.rail .space {
+  min-width: 0;
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  border: 1px solid #b5c5c6;
+  border-radius: 5px;
+  padding: 9px 1px 7px;
+  background: linear-gradient(180deg, #f8fbfb, #fff 28%, #e7eeed 33%, #fdfefe 69%, #e9eff1 78%, #f7fafa);
+  box-shadow: 0 2px 3px #18354410;
+  color: #2d4d57;
+  gap: 2px;
+}
+.rail button[aria-pressed='true'] {
+  border-color: #b9620d;
+  box-shadow: inset 0 0 0 1.4px #b9620d;
+  background: linear-gradient(180deg, #fff1da, #fff 28%, #f5e1c4 33%, #fffdfa 70%, #fff1db 78%, #fff4e8);
+}
+.rail button:focus-visible {
+  outline-offset: -3px;
+}
+.rail button b {
+  font-size: 11px;
+  letter-spacing: -0.3px;
+}
+.rail button small {
+  font-family: Consolas, monospace;
+  font-size: 11.6px;
+  color: #274450;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail .space {
+  background: none;
+  color: #607b81;
+  border: 1px dashed #cbd9db;
+  box-shadow: none;
+  padding-top: 10px;
+}
+.rail .lever {
+  display: block;
+  width: 75%;
+  max-width: 88px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid #425f67;
+  background: linear-gradient(180deg, #45626a, #19323a 55%, #709098 60%, #335965);
+  box-shadow: 0 2px 2px #112c3920;
+}
+.rail .RCCB .lever {
+  background: linear-gradient(180deg, #178880, #00564d 55%, #81b5a8 60%, #1a8778);
+}
+.rail .RCBO .lever {
+  background: linear-gradient(180deg, #476bad, #25436d 55%, #98bdd4 60%, #3a72a2);
+}
+.logicalHead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 16px 0 18px;
+  font-size: 13px;
+}
+.logicalHead .dark {
+  background: var(--nav);
+  color: white;
+  min-width: 245px;
+  border-color: var(--nav);
+}
+.logicalHead .dark small {
+  color: #b6dfd9;
+}
+.logical {
+  padding: 0 0 0 25px;
+  position: relative;
+}
+.logical:before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: 8px;
+  height: calc(100% + 17px);
+  width: 1px;
+  background: #8ca7a9;
+}
+.sRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21px minmax(0, 1fr) 21px minmax(0, 1.5fr) 21px minmax(0, 1.4fr);
+  gap: 7px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.sRow:before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 1px;
+  left: -17px;
+  top: 50%;
+  background: #8ca7a9;
+}
+.sArrow {
+  align-self: center;
+  text-align: center;
+  color: #768f93;
+  font-size: 18px;
+}
+.branchBlock {
+  border: 1px solid #cedbdd;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: left;
+  background: white;
+  min-width: 0;
+  min-height: 77px;
+  overflow-wrap: anywhere;
+}
+.branchBlock strong,
+.branchBlock small {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+}
+.branchBlock strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.branchBlock small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.branchBlock.rcd {
+  background: #e2f5ef;
+  border-color: #a4d6c6;
+}
+.branchBlock.breaker {
+  background: #f2f6f7;
+}
+.branchBlock.rcbo {
+  grid-column: span 3;
+  background: #e8f2fd;
+  border-color: #c5d6e8;
+}
+.branchBlock.circuit {
+  background: #fff6e8;
+  border-color: #ecd0a9;
+}
+.branchBlock.blank {
+  border-style: dashed;
+  color: #8a5018;
+}
+.sPoints {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding: 8px 0 7px;
+}
+.sPoints button {
+  min-height: 33px;
+}
+@media (min-width: 1450px) {
+  .eColumns {
+    grid-template-columns: minmax(0, 2fr) minmax(345px, 1fr);
+  }
+}
+@media (max-width: 1110px) {
+  #electric {
+    padding: 16px;
+  }
+  .eColumns {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.8fr) minmax(275px, 1fr);
+  }
+  .eLine,
+  .eTable {
+    grid-template-columns: minmax(0, 1.7fr) 33px minmax(62px, 1fr) minmax(57px, 0.85fr) minmax(
+        60px,
+        1fr
+      ) minmax(48px, 0.9fr) 11px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .eLine {
+    font-size: 12px;
+  }
+  .eLine .val {
+    font-size: 12px;
+  }
+  .eBox {
+    padding: 10px;
+  }
+  .eBoxes {
+    gap: 9px;
+  }
+  .eBox strong {
+    font-size: 21px;
+  }
+  .eSide {
+    padding: 14px;
+  }
+  .eRight {
+    display: none;
+  }
+  .sRow {
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr) 15px minmax(0, 1.4fr) 15px minmax(0, 1.3fr);
+  }
+  .branchBlock {
+    padding: 10px;
+  }
+}
+@media (max-width: 930px) {
+  #eNav {
+    padding: 0 7px;
+  }
+  #eNav button {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .eColumns {
+    grid-template-columns: 1fr;
+  }
+  .eBoxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eBox {
+    padding: 12px 14px;
+  }
+  .eLine,
+  .eTable {
+    padding: 11px 13px;
+  }
+  .eSide {
+    position: relative;
+  }
+  .eSide > .eDiv {
+    padding-top: 12px;
+  }
+  .logical {
+    padding-left: 12px;
+  }
+  .logical:before {
+    left: 2px;
+  }
+  .sRow:before {
+    left: -10px;
+    width: 10px;
+  }
+  .sPoints {
+    gap: 4px;
+  }
+  .sPoints .eTag {
+    padding: 6px 7px;
+  }
+}
+@media (max-width: 760px) {
+  #workspace.elMode #board {
+    height: clamp(261px, 38dvh, 410px);
+  }
+  #eNav {
+    padding: 0 5px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  #eNav button {
+    padding: 9px;
+    min-height: 38px;
+    white-space: nowrap;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  #eNav button svg,
+  #eCount {
+    display: none;
+  }
+  #electric {
+    padding: 14px;
+  }
+  .eBar .mark {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .eBar h2 {
+    font-size: 19px;
+  }
+  .eBoxes {
+    gap: 8px;
+  }
+  .eBox {
+    padding: 10px 11px;
+  }
+  .eBox .eCap {
+    font-size: 11.7px;
+  }
+  .eBox strong {
+    font-size: 19px;
+  }
+  .eBox small {
+    font-size: 11px;
+  }
+  .eLine,
+  .eTable {
+    padding: 9px 8px;
+    grid-template-columns: minmax(0, 1.6fr) 34px minmax(58px, 0.95fr) minmax(56px, 1fr) minmax(
+        55px,
+        0.9fr
+      ) 11px;
+  }
+  .eLine span:nth-child(6),
+  .eTable span:nth-child(6) {
+    display: none;
+  }
+  .logicalHead {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logicalHead .branchBlock {
+    width: 100%;
+  }
+  .logical {
+    padding: 0;
+  }
+  .logical:before,
+  .sRow:before {
+    display: none;
+  }
+  .sRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr);
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    margin: 14px 0 0;
+    padding-top: 14px;
+  }
+  .sRow .branchBlock {
+    min-height: 70px;
+  }
+  .sRow .circuit {
+    grid-column: 1/4;
+  }
+  .sRow .circuit + .sArrow,
+  .sRow .branchBlock:not(.rcd) + .sArrow {
+    display: none;
+  }
+  .sPoints {
+    grid-column: 1/4;
+    margin: 0;
+    padding: 0;
+    gap: 7px;
+  }
+  .eScroll {
+    padding-bottom: 7px;
+  }
+  .rail {
+    min-width: calc(var(--cols) * 42px);
+  }
+  .rail button,
+  .rail .space {
+    height: 102px;
+  }
+  .eBar .btn.sm {
+    flex: 1;
+    padding: 8px 9px;
+  }
+  .eBar .eBtns {
+    width: 100%;
+  }
+  .eBtns .btn.sm {
+    min-height: 38px;
+  }
+  .eRail {
+    padding: 12px 10px;
+  }
+  .eTag {
+    min-height: 35px;
+  }
+  .eFoot .eBtns {
+    gap: 10px;
+  }
+  .eEmpty {
+    padding: 15px 8px;
+  }
+  .eEmpty h2 {
+    font-size: 21px;
+  }
+  #eFields input,
+  #eFields select {
+    font-size: 16px;
+  }
+  #edlg #eForm {
+    padding: 0 16px;
+  }
+  #edlg .flex.end {
+    margin: 8px -16px 0;
+    padding: 12px 16px;
+  }
+  #edlg .emhead {
+    padding: 14px 16px;
+  }
+  #edlg h2 {
+    font-size: 19px;
+  }
+  .efRow {
+    gap: 8px;
+  }
+  .efGroup {
+    padding: 9px 10px;
+  }
+  .efRow.tri {
+    grid-template-columns: 1fr 1fr;
+  }
+  .efRow.tri label:first-child {
+    grid-column: span 2;
+  }
+  .eLine .val {
+    font-size: 13px;
+  }
+  .eLine small {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 550px) {
+  #eNav {
+    flex-wrap: nowrap;
+    gap: 1px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  #eNav button {
+    font-size: 12px;
+    padding: 9px 6px;
+    flex: 1 0 auto;
+  }
+  #electric {
+    padding: 11px 10px;
+  }
+  .eLine,
+  .eTable {
+    grid-template-columns: minmax(0, 1fr) 29px minmax(53px, 0.56fr) minmax(50px, 0.56fr) 10px;
+    gap: 6px;
+  }
+  .eLine span:nth-child(5),
+  .eTable span:nth-child(5) {
+    display: none;
+  }
+  .eLine .val,
+  .eLine strong {
+    font-size: 12px;
+  }
+  .eLine .val {
+    font-family: inherit;
+  }
+  .eLine small {
+    font-size: 10.8px;
+  }
+  .eSide {
+    padding: 12px;
+  }
+  .eBar select {
+    max-width: 164px;
+  }
+  .eBar {
+    gap: 8px;
+  }
+  .eBar .btn.sm {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .eBar .btn.sm svg {
+    width: 15px;
+    height: 15px;
+  }
+  .phaseBars > div {
+    font-size: 11.3px;
+    grid-template-columns: 18px minmax(0, 1fr) minmax(43px, max-content);
+    gap: 4px;
+  }
+  .eBoxes {
+    gap: 7px;
+  }
+  .eBox {
+    padding: 10px 9px;
+  }
+  .eBox strong {
+    font-size: 17px;
+  }
+  .eRight {
+    display: none;
+  }
+  .eBar .eBtns {
+    gap: 6px;
+  }
+  .eBar .eBtns .btn:first-child:nth-last-child(3) {
+    flex: 0 0 auto;
+    font-size: 0;
+    gap: 0;
+    min-width: 36px;
+  }
+  .eSub.hint {
+    font-size: 12px;
+  }
+  .eLine svg {
+    width: 12px;
+  }
+}
+@media print {
+  #eNav,
+  #electric .eFoot,
+  #electric .eBtns,
+  #electric .eLink,
+  #electric .eDel,
+  #electric .eCheck,
+  #electric .eOverview {
+    display: none !important;
+  }
+  #electric {
+    border: 0;
+    padding: 3mm 0;
+    min-height: 0;
+  }
+  #electric .eColumns {
+    grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  }
+  #electric .rail {
+    width: 100%;
+    min-width: 0;
+  }
+  #electric .eScroll {
+    overflow: visible;
+  }
+  #electric .eRail,
+  #electric .eLine,
+  #electric .sRow,
+  #electric .eBox {
+    break-inside: avoid;
+  }
+  #electric .eBoxes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #electric .eSide {
+    break-inside: avoid;
+  }
+  #electric .eBar select {
+    appearance: none;
+    max-width: 70mm;
+  }
+  #electric .eTable,
+  #electric .eLine {
+    grid-template-columns: 2fr 44px 1fr 0.8fr 1fr 0.9fr 12px;
+  }
+  #electric .eLine span,
+  #electric .eTable span {
+    display: block;
+  }
+  #electric .rail button small,
+  #electric .rail button b {
+    font-size: 9px;
+  }
+}

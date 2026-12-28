@@ -16,3 +16,19 @@ Zgłoszenia i propozycje zmian przyjmujemy przez GitHub Issues i pull requesty. 
 2. Otwórz `dist/index.html`. Utwórz projekt, ustal skalę i narysuj trasę. Po odświeżeniu sprawdź, czy rysunek się zachował.
 3. Pobierz i ponownie otwórz kopię. Sprawdź PDF oraz CSV, jeśli zmiana dotyczy zestawień. Przy zmianach interfejsu sprawdź także wąski ekran.
 4. W pull requeście podaj zakres zmiany i wykonane testy. Dołącz wyłącznie źródła oraz potrzebne zasoby. Plik wynikowy powstaje w procesie budowania.
+
+## Opcjonalny test w Chrome
+
+Test używa odizolowanego profilu Chrome i fikcyjnego projektu. Sprawdza edycję i skalę, zapis lokalny, eksport PDF i CSV, import, wąski ekran, konflikt w dwóch kartach i archiwizację. Pliki wynikowe trafiają do ignorowanego katalogu `test-results/`.
+
+Przy zainstalowanym Google Chrome uruchom w katalogu repozytorium
+
+```sh
+npm install --no-save --package-lock=false playwright-core@1.66.1
+npm run build
+node tests/browser.cjs
+```
+
+## Publikacja
+
+Testy i kompilację można też uruchomić ręcznie w GitHub Actions. Wersję na GitHub Pages utrzymujemy oddzielnie. Gałąź `gh-pages` zawiera wyłącznie wynikowy `index.html` i pusty plik `.nojekyll`. Przy wydaniu sprawdź, czy treść strony i załącznik HTML wydania odpowiadają tej samej kompilacji.

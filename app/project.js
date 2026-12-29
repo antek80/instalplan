@@ -241,6 +241,7 @@ function choose(obj = startScreen()) {
     historyList = [];
     zoom = 1;
   }
+  FloorUI.reset(obj);
   current = obj;
   if (underlay) URL.revokeObjectURL(underlay);
   underlay = current.file ? URL.createObjectURL(current.file) : '';
@@ -470,10 +471,10 @@ function paint() {
   let lines = '',
     points = '';
   for (const b of visible()) {
-    const arr = current.layers[b];
+    const arr = FloorUI.nodes(b);
     for (const item of arr) {
       const { t, id } = item,
-        c = b === 'e' ? Elec.color(item, tone(b, t)) : tone(b, t),
+        c = b === 'e' ? Elec.color(item, tone(b, t)) : b === 'h' ? FloorUI.hydroColor(item) : tone(b, t),
         picked = b === active && id === focusId;
       const attrs =
         ' class="node' +
@@ -611,7 +612,8 @@ function paint() {
             .join('') +
           '</g>'
         : '';
-  $('drawing').innerHTML = lines + points + draft + EditPlan.guides(factor);
+  $('drawing').innerHTML =
+    FloorUI.ghost() + lines + points + FloorUI.badges() + draft + EditPlan.guides(factor);
   $('sheet').classList.toggle('hasFocus', active === 'e' && Elec.isHighlighted());
   $('legend').innerHTML =
     [...labels.values()]
@@ -650,7 +652,7 @@ function paint() {
 function renderPanel() {
   const b = active,
     config = spec[b],
-    list = current.layers[b];
+    list = FloorUI.nodes(b);
   const item = list.find((i) => i.id === focusId);
   const panel = $('panel');
   panel.style.cssText = tint(b);
@@ -762,6 +764,7 @@ function renderPanel() {
       '<input type="text" name="note" maxlength="70" id="note" placeholder="Opcjonalny opis" value="' +
       safe(item.note) +
       '"></label>' +
+      FloorUI.pointForm(b, item) +
       (b === 'e' ? Elec.powerField(item) : '') +
       (airflow
         ? '<label class="formlabel">Strumień powietrza [m³/h]<input type="text" inputmode="decimal" autocomplete="off" id="flow" aria-describedby="pointWarning" maxlength="10" value="' +
@@ -795,13 +798,16 @@ function renderPanel() {
       if (b === 'e' && !Elec.canDelete(item)) return;
       const snapshot = remember();
       if (b === 'h' && item.path) snapshot.pipe = Geometry.removePipe(current, item.id);
-      current.layers[b] = list.filter((i) => i.id !== item.id);
+      current.layers[b] = current.layers[b].filter((i) => i.id !== item.id);
+      if (b === 'h' && current.risers)
+        current.risers = current.risers.filter((l) => l.from !== item.id && l.to !== item.id);
       if (b === 'e') Elec.afterDelete(item);
       focusId = null;
       refresh();
       notify('Usunięto ' + item.id + ' · Możesz cofnąć zmianę');
     };
     PointEdit.bind($('editItem'), item, b);
+    FloorUI.bind(b, item);
   } else {
     $('panelPin').onclick = () => prepare('marker');
     $('panelLine').onclick = () => prepare('line');
@@ -826,13 +832,14 @@ function pick(id) {
 function lastChange() {
   return historyList.findLastIndex((x) => x.id === current.id && (x.active === active || x.scaleOnly));
 }
-function remember() {
+function remember(branch = active) {
   const scaleOnly = mode === 'scale';
   historyList.push({
     id: current.id,
-    layer: scaleOnly ? null : structuredClone(current.layers[active]),
-    electric: active === 'e' && !scaleOnly ? structuredClone(current.electric) : null,
-    active,
+    risers: branch === 'h' && current.risers ? structuredClone(current.risers) : null,
+    layer: scaleOnly ? null : structuredClone(current.layers[branch]),
+    electric: branch === 'e' && !scaleOnly ? structuredClone(current.electric) : null,
+    active: branch,
     ratio: current.ratio,
     scaleOnly,
   });
@@ -881,7 +888,10 @@ function undo() {
   const [snapshot] = historyList.splice(pos, 1);
   if (snapshot.scaleOnly) current.ratio = snapshot.ratio;
   else {
-    if (active === 'h') Geometry.undoPipes(current, snapshot);
+    if (active === 'h') {
+      Geometry.undoPipes(current, snapshot);
+      if (snapshot.risers) current.risers = snapshot.risers;
+    }
     current.layers[active] = snapshot.layer;
     if (snapshot.electric) {
       current.electric = snapshot.electric;
@@ -968,6 +978,8 @@ function start(m, t = '', repeat = false) {
 }
 let newMode;
 function prepare(m) {
+  FloorUI.stopAlign();
+  FloorUI.bar();
   if (mode === 'wire') cancel();
   if (m === 'select') {
     cancel();
@@ -993,6 +1005,20 @@ function prepare(m) {
       ? 'Zaznacz początek, załamania i koniec trasy, a potem wybierz „Zakończ”.'
       : 'Na rzucie wskaż miejsce. Oznaczenie pojawi się automatycznie.',
   );
+  const net = FloorUI.filter();
+  $('mountZ').value = '';
+  $('mountZ').setCustomValidity('');
+  $('mountZ').oninput = () => $('mountZ').setCustomValidity('');
+  $('systemField').hidden = active !== 'h' || straight;
+  $('typePicker').onchange = () => {
+    if (active === 'h' && !straight)
+      $('pointSystem').value = net === 'all' ? Levels.defaults[$('typePicker').value] : net;
+  };
+  if (active === 'h' && net !== 'all')
+    $('typePicker').value = straight
+      ? { water: 'ZW', heating: 'CO', drain: 'KA' }[net]
+      : { water: 'P', heating: 'M', drain: 'K' }[net];
+  $('typePicker').onchange();
   $('addOptions').showModal();
 }
 $$('.tool[data-mode]').forEach((x) => (x.onclick = () => prepare(x.dataset.mode)));
@@ -1005,6 +1031,20 @@ $('repeatPoint').onchange = (e) =>
   );
 $('addForm').onsubmit = (e) => {
   e.preventDefault();
+  const z = PointEdit.parse('z', $('mountZ').value);
+  if (z.error) {
+    $('mountZ').setCustomValidity(z.error);
+    $('mountZ').reportValidity();
+    return;
+  }
+  if (active === 'h') {
+    const net = newMode === 'line' ? Levels.defaults[$('typePicker').value] : $('pointSystem').value;
+    if (
+      (FloorUI.filter() !== 'all' && net !== FloorUI.filter()) ||
+      (newMode === 'marker' && !$('showMarks').checked)
+    )
+      FloorUI.activate(FloorUI.filter() === 'all' ? 'all' : net, true);
+  }
   $('addOptions').close();
   start(newMode, $('typePicker').value, $('repeatPoint').checked);
 };
@@ -1017,8 +1057,10 @@ $('undo').onclick = undo;
 function pushItem(fields) {
   const list = current.layers[active],
     t = toolType;
-  const last = list.reduce((n, it) => (it.t === t ? Math.max(n, parseInt(it.id.slice(t.length), 10)) : n), 0);
-  const id = t + String(last + 1).padStart(2, '0');
+  const id = Levels.nextId(current, active, t);
+  const z = PointEdit.parse('z', $('mountZ').value).value;
+  if (z != null) fields.z = z;
+  if (active === 'h' && !fields.path && $('pointSystem').value) fields.system = $('pointSystem').value;
   remember();
   if (active === 'h' && fields.path) Geometry.removePipe(current, id);
   list.push({ id, t, ...fields, note: '' });
@@ -1043,6 +1085,7 @@ function onPlan(e) {
   const x = round(pt.x),
     y = round(pt.y),
     touch = PlanTouch.coarse(e);
+  if (FloorUI.placeOrigin(x, y)) return;
   if (mode === 'wire') {
     Elec.wireClick(e, touch);
     return;
@@ -1102,8 +1145,14 @@ $('scaleForm').onsubmit = (e) => {
     tx('scaleWarn', 'Wpisz długość większą od zera, np. 4,2.');
     return;
   }
+  const ratio = +s / dist(pending[0], pending[1]);
+  if (!(ratio >= 1e-10 && ratio <= 1e7)) {
+    $('scaleWarn').hidden = false;
+    tx('scaleWarn', 'Sprawdź odcinek i odległość.');
+    return;
+  }
   remember();
-  current.ratio = +s / dist(pending[0], pending[1]);
+  current.ratio = ratio;
   $('calibrate').close();
   refresh();
   notify('Skala ustawiona dla wszystkich branż');
@@ -1233,7 +1282,7 @@ async function readFile(file) {
   const oldName = initialName;
   initialName = planName(file);
   if (
-    $('uploadHow').value !== 'clone' &&
+    !['clone', 'replace', 'floor'].includes($('uploadHow').value) &&
     (!$('titleInput').value.trim() || $('titleInput').value === oldName)
   ) {
     $('titleInput').value = initialName;
@@ -1310,6 +1359,24 @@ let quickPlan = false,
   afterCreateOpen = false,
   initialName = '';
 function uploadChoice() {
+  const way = $('uploadHow').value;
+  const isFloor = way === 'floor' || way === 'replace';
+  tx('newNameLabel', isFloor ? 'Nazwa kondygnacji' : 'Nazwa projektu');
+  if (isFloor) {
+    tx('newTitle', way === 'floor' ? 'Dodaj piętro' : 'Wymień podkład');
+    tx('submitLabel', way === 'floor' ? 'Dodaj i otwórz' : 'Wymień rzut');
+    $('titleInput').value = way === 'floor' ? 'Piętro ' + Levels.all(current).length : Levels.name(current);
+    $('placeNote').hidden = false;
+    tx(
+      'placeNote',
+      way === 'floor'
+        ? 'Wybierz obraz lub stronę PDF. Bez pliku nowy arkusz przejmie wymiary i skalę bieżącego piętra.'
+        : 'Po zmianie podkładu sprawdź pozycje punktów i ustaw skalę od nowa. Zapisz kopię, jeśli zmieniasz kadr.',
+    );
+    return;
+  }
+  tx('newTitle', quickPlan ? 'Wgraj plan domu' : 'Nowy projekt');
+  tx('submitLabel', afterCreateOpen ? 'Utwórz i otwórz' : 'Wybierz instalacje');
   const clone = !!current.id && $('uploadHow').value === 'clone' && quickPlan;
   $('placeNote').hidden = !clone;
   if (clone) {
@@ -1331,7 +1398,7 @@ function planName(file) {
       .slice(0, 56) || ''
   );
 }
-function createForm(file = null, openAfter = false) {
+function createForm(file = null, openAfter = false, addFloor = false) {
   if (!loaded) return;
   quickPlan = !!file;
   afterCreateOpen = openAfter;
@@ -1339,7 +1406,7 @@ function createForm(file = null, openAfter = false) {
   $('newForm').reset();
   clearCandidate();
   $('titleInput').setCustomValidity('');
-  $('uploadHow').value = 'fresh';
+  $('uploadHow').value = addFloor ? 'floor' : 'fresh';
   $('howWrap').hidden = !quickPlan || !current.id;
   $('placeNote').hidden = true;
   tx('newTitle', quickPlan ? 'Wgraj plan domu' : 'Nowy projekt');
@@ -1389,6 +1456,7 @@ function movePlanToCopy(baseProject, plan) {
         z.y = round(z.y * sy);
       }
     }
+  if (p.origin) p.origin = [p.origin[0] * sx, p.origin[1] * sy];
   Object.assign(p, plan, { ratio: null, id: uid(), ref: nextRef(), archived: false, cleanPlan: true });
   if (p.quote) p.quote.number = 'O-' + p.ref;
   return p;
@@ -1405,6 +1473,38 @@ $('newForm').onsubmit = (e) => {
   }
   if (quickPlan && !candidate) {
     message('Wybierz poprawny plik z planem.', true);
+    return;
+  }
+  const way = $('uploadHow').value;
+  if (current.id && way === 'floor') {
+    if (Levels.all(current).length >= 20) {
+      message('Projekt mieści do 20 kondygnacji.', true);
+      return;
+    }
+    const frame = Levels.add(current, name, candidate, !candidate);
+    $('create').close();
+    pending = [];
+    if (!$('workspace').hidden) FloorUI.change(frame.level);
+    else {
+      Levels.swap(current, frame.level);
+      choose(current);
+      persist();
+    }
+    notify('Dodano ' + name + (frame.ratio ? '' : ' · ustaw skalę'));
+    return;
+  }
+  if (current.id && way === 'replace' && candidate) {
+    const f = movePlanToCopy(current, candidate);
+    for (const key of ['w', 'h', 'file', 'fileName', 'title', 'ratio', 'layers', 'origin'])
+      if (f[key] !== undefined) current[key] = f[key];
+    current.levelName = name;
+    historyList = [];
+    const wasOpen = !$('workspace').hidden;
+    $('create').close();
+    choose(current);
+    if (wasOpen) $('openPlan').click();
+    else persist();
+    notify('Sprawdź skalę i położenie elementów.');
     return;
   }
   const clone = !!current.id && quickPlan && $('uploadHow').value === 'clone';

@@ -21,10 +21,12 @@ const css = [
   'quote',
   'storage',
   'plan-touch',
+  'building',
 ]
   .map((n) => '\n/* ' + n + ' */\n' + txt(n + '.css'))
   .join('\n');
 const mod = [
+  'levels',
   'project-data',
   'branch-symbol',
   'project',
@@ -37,6 +39,7 @@ const mod = [
   'hybrid',
   'backup',
   'heat',
+  'house',
   'energy',
   'vent',
   'reports',
@@ -44,6 +47,8 @@ const mod = [
   'planpdf',
   'quote',
   'storage',
+  'floor-ui',
+  'scene',
   'workspace',
 ];
 const js = mod.map((n) => '\n// ' + n + '.js\n' + txt(n + '.js')).join('\n;\n');

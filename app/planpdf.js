@@ -65,7 +65,7 @@ const PlanPDF = (() => {
     const names = branches.map((b) => spec[b].name).join('   +   ');
     const key = branches.map((b) => ({ e: 'E', h: 'H', r: 'W' })[b]).join('');
     return {
-      title: names,
+      title: names + (p.floors?.length ? ' · ' + Levels.name(p) : ''),
       code: key + '-01',
       rev: '01',
       scale: 'auto',
@@ -103,7 +103,13 @@ const PlanPDF = (() => {
       assets = new Map();
     for (const b of branches) {
       for (const z of p.layers[b]) {
-        const color = b === 'e' ? Elec.color(z, tone(b, z.t)) : tone(b, z.t),
+        if (typeof FloorUI !== 'undefined' && !FloorUI.shown(b, z)) continue;
+        const color =
+            b === 'e'
+              ? Elec.color(z, tone(b, z.t))
+              : b === 'h' && typeof FloorUI !== 'undefined'
+                ? FloorUI.hydroColor(z)
+                : tone(b, z.t),
           label = nameOf(b, z);
         out.push({ b, z, color, label });
         if (z.path) {
@@ -577,7 +583,13 @@ const PlanPDF = (() => {
       $(id).disabled = !table.rows.length;
       $(id).checked = !!table.rows.length && old[table.key] !== false;
     }
-    tx('pdfBranches', defaults.title + '    /    ' + current.name);
+    tx(
+      'pdfBranches',
+      defaults.title +
+        '    /    ' +
+        current.name +
+        ' · Rysunek i wykaz obejmują widoczne elementy. Lista zakupów obejmuje wszystkie piętra i instalacje wyświetlanych branż.',
+    );
     snapshot = { id: current.id, branches, key: defaults.code, tables };
     $('pdfDone').disabled = false;
     $('pdfWarn').hidden = true;

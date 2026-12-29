@@ -54,7 +54,7 @@ const PlanTouch = (() => {
       nearest(
         visible()
           .reverse()
-          .map((b) => [b, current.layers[b]]),
+          .map((b) => [b, FloorUI.nodes(b)]),
         pt,
         perPixel(),
       ) || direct

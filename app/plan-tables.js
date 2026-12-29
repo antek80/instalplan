@@ -65,7 +65,13 @@ const PlanTables = (() => {
           z.id,
           spec[b].name + ' · ' + label,
           z.cid || '—',
-          parameters(b, z) || '—',
+          parts([
+            parameters(b, z),
+            z.z != null && 'H = ' + dec(z.z) + ' cm',
+            ...(p.risers || [])
+              .filter((l) => b === 'h' && (l.from === z.id || l.to === z.id))
+              .map((l) => l.type + ' ↕ ' + (l.to === z.id ? l.from : l.to)),
+          ]) || '—',
           z.note || '—',
           z.path ? (p.ratio ? metres(lengthOf(z.path) * p.ratio) : 'Brak skali') : '—',
         ],
@@ -143,7 +149,7 @@ const PlanTables = (() => {
       stale && 'Nieaktualne pozycje wyceny · ' + stale,
     ].filter(Boolean);
     return {
-      title: 'Materiały do zakupu',
+      title: p.floors?.length ? 'Materiały do zakupu · wszystkie kondygnacje' : 'Materiały do zakupu',
       key: 'materials',
       rows,
       notes,

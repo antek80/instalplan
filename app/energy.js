@@ -198,39 +198,40 @@ const Energy = (() => {
   // Do wyceny trafiają tylko rury powiązane z rzutem. Odcinek ręczny służy obliczeniom.
   function pipeRows() {
     const groups = new Map();
-    for (const node of current.layers.h) {
-      if (!node.path) continue;
-      const waterPipe = Object.hasOwn(knownPipes, node.t);
-      const params = waterPipe ? current.energy?.hydro?.pipes?.['pipe_' + node.id] || {} : {};
-      const bore = read(params, 'bore');
-      const add = raw(params.vertical) ? read(params, 'vertical') : 0;
-      const invalid = add === null || (raw(params.bore) && bore === null);
-      const id = 'hy-' + node.t + (waterPipe ? '-d' + (invalid ? 'check-' + node.id : (bore ?? 'x')) : '');
-      const name = waterPipe ? knownPipes[node.t] : 'Kanalizacja';
-      const size = bore === null ? '' : 'Ø wew. ' + dec(bore, 6) + ' mm';
-      if (!groups.has(id))
-        groups.set(id, {
-          id,
-          label: 'Przewód · ' + name + (size ? ' · ' + size : ''),
-          size,
-          branch: 'h',
-          unit: 'm',
-          refs: [],
-          plan: 0,
-          extra: 0,
-          parts: [],
-          problem: invalid
-            ? 'Sprawdź średnicę i dodatkową długość dla ' + node.id + ' w zakładce „Przepływ w rurach”.'
-            : '',
-        });
-      const g = groups.get(id),
-        length = measured(node, current.ratio);
-      g.refs.push(node.id);
-      g.parts.push({ id: node.id, length, extra: add });
-      if (length === null) g.plan = null;
-      else if (g.plan !== null) g.plan += length;
-      if (add !== null) g.extra += add;
-    }
+    for (const level of current.floors?.length ? Levels.all(current) : [current])
+      for (const node of level.layers.h) {
+        if (!node.path) continue;
+        const waterPipe = Object.hasOwn(knownPipes, node.t);
+        const params = waterPipe ? current.energy?.hydro?.pipes?.['pipe_' + node.id] || {} : {};
+        const bore = read(params, 'bore');
+        const add = raw(params.vertical) ? read(params, 'vertical') : 0;
+        const invalid = add === null || (raw(params.bore) && bore === null);
+        const id = 'hy-' + node.t + (waterPipe ? '-d' + (invalid ? 'check-' + node.id : (bore ?? 'x')) : '');
+        const name = waterPipe ? knownPipes[node.t] : 'Kanalizacja';
+        const size = bore === null ? '' : 'Ø wew. ' + dec(bore, 6) + ' mm';
+        if (!groups.has(id))
+          groups.set(id, {
+            id,
+            label: 'Przewód · ' + name + (size ? ' · ' + size : ''),
+            size,
+            branch: 'h',
+            unit: 'm',
+            refs: [],
+            plan: 0,
+            extra: 0,
+            parts: [],
+            problem: invalid
+              ? 'Sprawdź średnicę i dodatkową długość dla ' + node.id + ' w zakładce „Przepływ w rurach”.'
+              : '',
+          });
+        const g = groups.get(id),
+          length = measured(node, level.ratio);
+        g.refs.push(node.id);
+        g.parts.push({ id: node.id, length, extra: add });
+        if (length === null) g.plan = null;
+        else if (g.plan !== null) g.plan += length;
+        if (add !== null) g.extra += add;
+      }
     return [...groups.values()].map(({ plan, extra, refs, problem, ...row }) => {
       const qty = problem || plan === null ? null : plan + extra;
       return {
@@ -652,6 +653,7 @@ const Energy = (() => {
     );
   }
   function originNote(p) {
+    if (p.loadSource === 'house') return House.pumpNote(current, p, note);
     if (p.loadSource !== 'estimate') return '';
     return Heat.stale(Heat.state(current), p)
       ? note(
@@ -883,7 +885,20 @@ const Energy = (() => {
       p = s.pump,
       v = s.pv;
     if (view === 'heat') {
-      Heat.render(el, { card, heading, row, stat, line, note, val, chart, methods, link, act }, s);
+      const ui = { card, heading, row, stat, line, note, val, chart, methods, link, act };
+      if (current.heatMode === 'manual' || (!current.heatMode && current.heat)) {
+        Heat.render(el, ui, s);
+        const tabs = document.createElement('div');
+        tabs.className = 'house-tabs';
+        tabs.innerHTML =
+          '<button type="button">Z wymiarów domu</button><button type="button" aria-pressed="true">Gotowe współczynniki U</button>';
+        tabs.firstElementChild.onclick = () => {
+          current.heatMode = 'house';
+          persist();
+          navigate('heat');
+        };
+        el.querySelector('.en-heading').after(tabs);
+      } else House.render(el, ui, s);
       return;
     }
     const redraw = (key, button = false) => {
@@ -938,7 +953,7 @@ const Energy = (() => {
         } else if (key === 'load') {
           if (!p.air) return;
           p.loads[p.air] = input.value;
-          if (p.loadSource === 'estimate') {
+          if (['estimate', 'house'].includes(p.loadSource)) {
             p.loadSource = 'manual';
             el.querySelector('[data-origin]').innerHTML = '';
           }

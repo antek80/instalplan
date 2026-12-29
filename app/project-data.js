@@ -84,11 +84,12 @@ const ProjectData = (() => {
       }
     } else ok(simple(x));
   }
-  function validate(p, EC) {
+  function validate(p, EC, nested = false) {
     inspect(p);
     ok(
       obj(p) &&
         !Object.hasOwn(p, 'file') &&
+        !Object.hasOwn(p, 'floorFiles') &&
         !Object.hasOwn(p, '_cloud') &&
         !Object.hasOwn(p, '_storage') &&
         isText(p.name, 100) &&
@@ -115,6 +116,8 @@ const ProjectData = (() => {
           if (field !== 'path') ok(simple(value));
           if (['cid', 'from', 'to'].includes(field)) ok(!value || isId(value));
         }
+        if (x.z != null) ok(finite(x.z, -1000, 10000));
+        if (x.system != null) ok(b === 'h' && !x.path && ['water', 'heating', 'drain'].includes(x.system));
         if (x.watts != null) ok(finite(x.watts));
       }
     }
@@ -180,6 +183,46 @@ const ProjectData = (() => {
           ok(/^(?:-7|2|7)_(?:35|55)$/.test(key) && obj(point));
           ok(Object.values(point).every(simple));
         }
+      }
+    }
+    if (p.house != null) ok(obj(p.house) && Object.values(p.house).every(simple));
+    if (p.level != null) ok(Number.isInteger(p.level) && finite(p.level, 0, 19));
+    if (p.levelName != null) ok(isText(p.levelName, 56) && p.levelName.trim());
+    if (p.height != null) ok(finite(p.height, 0.5, 20));
+    if (p.slab != null) ok(finite(p.slab, 0, 3));
+    if (p.origin != null) ok(xy(p.origin));
+    if (nested) ok(!Object.hasOwn(p, 'floors') && !Object.hasOwn(p, 'risers'));
+    else if (p.floors != null || p.risers != null || p.level != null) {
+      const rest = p.floors ?? [];
+      ok(array(rest, 19));
+      const levels = new Set([p.level ?? 0]),
+        points = new Map(),
+        codes = new Set();
+      for (const f of rest) {
+        ok(obj(f) && Number.isInteger(f.level));
+        validate({ ...f, ref: p.ref, name: p.name, scope: p.scope }, EC, true);
+        levels.add(f.level);
+      }
+      ok(levels.size === rest.length + 1 && Math.max(...levels) === rest.length);
+      for (const f of [p, ...rest])
+        for (const x of f.layers.h) {
+          ok(!codes.has(x.id));
+          codes.add(x.id);
+          if (!x.path) points.set(x.id, f);
+        }
+      ok(array(p.risers ?? [], 10000));
+      const used = new Set();
+      for (const link of p.risers || []) {
+        ok(
+          obj(link) &&
+            ['ZW', 'CW', 'CO', 'KA'].includes(link.type) &&
+            points.has(link.from) &&
+            points.has(link.to) &&
+            points.get(link.from) !== points.get(link.to),
+        );
+        const key = [link.type, ...[link.from, link.to].sort()].join('/');
+        ok(!used.has(key));
+        used.add(key);
       }
     }
     if (p.heat) ok(Object.values(p.heat).every(simple));

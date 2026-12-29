@@ -160,6 +160,8 @@ test('Seria · zapis każdego punktu, cofanie w obrębie serii i powrót do zwyk
     pending: [],
     historyList: [],
     viewName: 'plan',
+    Levels: require('./levels.js'),
+    PointEdit: require('./point-edit.js'),
     spec: require('./project-data.js').spec,
     structuredClone,
     $: field,

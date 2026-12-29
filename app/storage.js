@@ -99,7 +99,7 @@ const LocalProjects = (() => {
   function start(local) {
     for (const p of local) {
       try {
-        const { file, ...doc } = p;
+        const { file, floorFiles, ...doc } = p;
         Backup.validate(doc);
         if (!p.id || !Number.isSafeInteger(p.saved)) throw Error('Nieprawidłowy zapis');
         projects.set(p.id, p);

@@ -42,13 +42,18 @@ const Backup = (() => {
     if (!current.id) return;
     const p = structuredClone(current),
       photo = p.file;
+    const files = p.floorFiles || {};
     delete p.file;
+    delete p.floorFiles;
     if (!$('choose').hidden) p.scope = keys.filter((k) => selected.has(k));
     try {
       validate(p);
       const payload = {
         format: 'INSTALPLAN',
-        version: 1,
+        version: p.floors?.length ? 2 : 1,
+        floorImages: Object.fromEntries(
+          await Promise.all(Object.entries(files).map(async ([key, file]) => [key, await blobData(file)])),
+        ),
         project: p,
         underlay: photo ? await blobData(photo) : null,
       };
@@ -66,29 +71,40 @@ const Backup = (() => {
       notify('Błąd zapisu kopii. Sprawdź dane projektu i ilość miejsca.');
     }
   }
+  async function decodeImage(uri, frame) {
+    ok(typeof uri === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(uri));
+    const blob = new Blob([Uint8Array.from(atob(uri.split(',')[1]), (c) => c.charCodeAt(0))], {
+      type: uri.split(';')[0].slice(5),
+    });
+    const url = URL.createObjectURL(blob),
+      img = new Image();
+    try {
+      img.src = url;
+      await img.decode();
+      ok(frame.w === img.naturalWidth && frame.h === img.naturalHeight);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    return blob;
+  }
   async function parse(text) {
     const payload = JSON.parse(text);
-    ok(['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1);
+    const multi = payload?.format === 'INSTALPLAN' && payload?.version === 2;
+    ok(multi || (['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1));
     const p = validate(payload.project);
-    if (payload.underlay) {
-      const uri = payload.underlay;
-      ok(typeof uri === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(uri));
-      const b = new Blob([Uint8Array.from(atob(uri.split(',')[1]), (c) => c.charCodeAt(0))], {
-        type: uri.split(';')[0].slice(5),
-      });
-      const url = URL.createObjectURL(b),
-        img = new Image();
-      try {
-        img.src = url;
-        await img.decode();
-        ok(p.w === img.naturalWidth && p.h === img.naturalHeight);
-      } finally {
-        URL.revokeObjectURL(url);
+    ok(multi === !!p.floors?.length);
+    if (payload.underlay) p.file = await decodeImage(payload.underlay, p);
+    else if (!multi) ok(p.w === 1240 && p.h === 890);
+    if (multi) {
+      p.floorFiles = {};
+      ok(
+        payload.floorImages && typeof payload.floorImages === 'object' && !Array.isArray(payload.floorImages),
+      );
+      for (const [key, uri] of Object.entries(payload.floorImages)) {
+        const frame = p.floors.find((f) => String(f.level) === key);
+        ok(frame);
+        p.floorFiles[key] = await decodeImage(uri, frame);
       }
-      p.file = b;
-    } else {
-      ok(p.w === 1240 && p.h === 890);
-      delete p.file;
     }
     if (!Number.isSafeInteger(p.saved) || p.saved > Date.now()) p.saved = 0;
     p.id = uid();

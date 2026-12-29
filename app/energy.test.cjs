@@ -6,7 +6,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const code = fs.readFileSync(path.join(__dirname, 'energy.js'), 'utf8');
 const hybridCode = fs.readFileSync(path.join(__dirname, 'hybrid.js'), 'utf8');
-const heatCode = fs.readFileSync(path.join(__dirname, 'heat.js'), 'utf8');
+const heatCode = ['levels.js', 'point-edit.js', 'heat.js', 'house.js']
+  .map((file) => fs.readFileSync(path.join(__dirname, file), 'utf8'))
+  .join('\n');
 const project = (id = 'test') => ({ id, scope: ['h', 'e'], layers: { h: [] } });
 function start(current = project()) {
   const ctx = {
@@ -243,7 +245,7 @@ function panel() {
     },
   };
 }
-test('Blank views only show empty fields and leave the project untouched', () => {
+test('Blank views only prefill the editable floor height and leave the project untouched', () => {
   for (const id of ['test', 'aster']) {
     const p = project(id),
       e = start(p),
@@ -255,7 +257,11 @@ test('Blank views only show empty fields and leave the project untouched', () =>
         el.innerHTML,
         /undefined|NaN|Infinity|Projekt przykładowy|data-en-do="pick(PV|Pump)"|en-current|en-array/,
       );
-      assert.doesNotMatch(el.innerHTML, /<input\b[^>]*value="[^"]+"/);
+      assert.doesNotMatch(
+        el.innerHTML.replace(/<input[^>]*data-house="height0"[^>]*>/, ''),
+        /<input\b[^>]*value="[^"]+"/,
+      );
+      assert.equal(p.house, undefined);
       assert.doesNotMatch(el.innerHTML, /<option value="[-0-9][^"]*" selected/);
       assert.equal(p.energy, undefined);
       assert.equal(p.heat, undefined);

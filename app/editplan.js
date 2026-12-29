@@ -21,7 +21,7 @@ const EditPlan = (() => {
         'Wskaż nowe miejsce dla ' +
         focusId +
         '. Liczba powiązanych końców tras: ' +
-        Geometry.linked(list(), item).length +
+        Geometry.linked(FloorUI.nodes(active), item).length +
         '.'
       );
     if (target)
@@ -98,9 +98,10 @@ const EditPlan = (() => {
   }
   function snap(pt, touch = false) {
     const px = $('sheet').getBoundingClientRect().width / current.w;
-    if (touch) return Geometry.snapped(list(), pt, 16 / Math.max(px, 0.00001));
+    const targets = FloorUI.nodes(active);
+    if (touch) return Geometry.snapped(targets, pt, 16 / Math.max(px, 0.00001));
     return Geometry.snapped(
-      list(),
+      targets,
       pt,
       Math.min(26 * Math.min(current.w / 1240, current.h / 890), 11 / Math.max(px, 0.00001)),
     );
@@ -132,7 +133,7 @@ const EditPlan = (() => {
       const copy = structuredClone(list());
       if (
         !Geometry.move(
-          copy,
+          copy.filter((z) => FloorUI.shown(active, z)),
           copy.find((z) => z.id === item.id),
           pt,
         )

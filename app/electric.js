@@ -1502,18 +1502,18 @@ const Elec = (() => {
       if (target) handle(target.dataset.e, target.dataset.arg);
     };
   }
-  function items() {
+  function items(project = current) {
     const output = [];
-    if (!current.scope.includes('e')) return output;
+    if (!project.scope.includes('e')) return output;
     const put = (id, label, unit, qty, ref) =>
       output.push({ id: 'el-' + id, label, unit, qty, ref, branch: 'e' });
     for (const [t, label] of Object.entries(spec.e.types)) {
-      if (t === 'PV' && current.energy?.pv?.picked) continue;
-      const pts = all().filter((q) => !q.path && q.t === t);
+      if (t === 'PV' && project.energy?.pv?.picked) continue;
+      const pts = EC.all(project).filter((q) => !q.path && q.t === t);
       if (pts.length && t !== 'R') put('pt-' + t, label, 'szt.', pts.length, pts.map((x) => x.id).join(', '));
     }
-    for (const b of boards()) {
-      const rack = EC.layout(current, b.id);
+    for (const b of EC.boards(project)) {
+      const rack = EC.layout(project, b.id);
       put(
         b.id,
         'Rozdzielnica' + (rack.rows && rack.cols ? ' · ' + rack.rows + ' × ' + rack.cols + ' mod.' : ''),
@@ -1522,7 +1522,7 @@ const Elec = (() => {
         b.id,
       );
     }
-    cc().devices.forEach((d) => {
+    project.electric.devices.forEach((d) => {
       put(
         'dev-' + d.id,
         (d.kind !== 'AUX' ? d.kind + ' · ' : '') + (d.model || kLabels[d.kind]),
@@ -1531,8 +1531,8 @@ const Elec = (() => {
         d.b + ' / ' + d.id,
       );
     });
-    cc().circuits.forEach((c) => {
-      const a = EC.balance(current, c);
+    project.electric.circuits.forEach((c) => {
+      const a = EC.balance(project, c);
       if (a.g.edges.length || a.members.length) {
         put(
           'cable-' + c.id,

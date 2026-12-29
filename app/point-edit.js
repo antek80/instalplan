@@ -1,8 +1,15 @@
 // Zmiana trafia do projektu przed następnym kliknięciem.
 const PointEdit = (() => {
-  const properties = { note: 'note', eWatts: 'watts', flow: 'flow' };
+  const properties = { note: 'note', eWatts: 'watts', flow: 'flow', altitude: 'z' };
   function parse(key, value) {
     const raw = String(value ?? '').trim();
+    if (key === 'z') {
+      if (!raw) return { value: null };
+      const value = Number(raw.replace(',', '.'));
+      return /^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw) && value >= -1000 && value <= 10000
+        ? { value }
+        : { error: 'Wpisz wysokość od −1000 do 10 000 cm.' };
+    }
     if (key === 'note') return { value: raw };
     if (!raw) return { value: null };
     const text = raw.replace(',', '.'),
@@ -69,6 +76,10 @@ const PointEdit = (() => {
       persist();
       if (key === 'note') updateDescription(item, b);
       if (key === 'watts') Elec.updatePower(item);
+      if (key === 'z') {
+        paint();
+        FloorUI.updateLengths();
+      }
     }
     function leave(input) {
       if (!live() || !Object.hasOwn(properties, input.id)) return;

@@ -75,6 +75,15 @@
 <section id="vent" aria-label="Zestawienie rekuperacji" hidden></section>
 <section id="hybrid" aria-label="Schemat instalacji hybrydowej" hidden></section>
 <section id="quote" aria-label="Wycena" hidden></section>
+ <div id="floorbar" hidden>
+   <div class="floor-select"><span data-i="layers"></span><select id="levelSelect" aria-label="Kondygnacja"></select></div>
+   <button id="levelEdit" data-i="edit">Ustawienia piętra</button>
+   <button id="levelAdd" data-i="plus">Dodaj piętro</button>
+   <label id="overlayBox" hidden>Nałóż <select id="overlay" aria-label="Nałóż plan"></select></label>
+   <button id="originPick" hidden>Wyrównaj</button>
+   <button id="show3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18" aria-hidden="true"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10"/></svg>Widok 3D</button>
+ </div>
+ <div id="floorHint" hidden role="status"></div>
  <div id="mapView" class="desk">
   <div class="design">
    <div class="tools" role="group" aria-label="Narzędzia planu">
@@ -91,6 +100,11 @@
      <button class="mini" id="out" data-i="minus" aria-label="Oddal"></button><button id="zoomLabel" aria-label="Dopasuj rzut" title="Dopasuj rzut">100%</button><button class="mini" id="in" data-i="plus" aria-label="Przybliż"></button>
     </div>
    </div>
+   <div id="systems" hidden role="group" aria-label="Widoczność instalacji hydraulicznych">
+    <button data-net="all">Wszystko</button><button data-net="water">Woda</button>
+    <button data-net="heating">Ogrzewanie</button><button data-net="drain">Kanalizacja</button>
+    <label><input id="showMarks" type="checkbox" checked> Punkty</label>
+   </div>
    <div id="board"><div id="sheetHolder"><svg id="sheet" xmlns="http://www.w3.org/2000/svg" aria-label="Rzut domu z instalacjami" aria-describedby="gestureHelp" role="group"></svg></div></div>
    <div id="planStatus">
     <div id="hint" role="status" hidden><span id="hintText"></span><div class="flex"><button id="wireReady" hidden>Zakończ</button><button id="commitLine" hidden>Zakończ</button><button id="endSeries" hidden>Zakończ</button><button id="cancelTool">Anuluj</button></div></div>
@@ -105,7 +119,7 @@
   </aside>
  </div>
  <div class="onlyprint printFoot flex between"><span id="printDesc">Rzut poglądowy • bez stałej skali wydruku • do weryfikacji przed wykonaniem</span><span id="pDate"></span></div>
- <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.0 · Wersja robocza do weryfikacji projektanta</span></div>
+ <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.1 · Wersja robocza do weryfikacji projektanta</span></div>
 </main>
 <div role="status" id="alert" hidden></div>
 
@@ -171,12 +185,47 @@
  <div class="actions"><button class="btn green" data-i="upload" id="listDrop">Wgraj plan domu</button><button class="btn light" id="make" data-i="plus">Nowy projekt</button><button class="btn light" data-i="upload" id="loadProject" aria-label="Otwórz kopię">Otwórz kopię</button><button id="archived" class="btn blank">Archiwum</button></div>
  <p class="small sp12" id="storeInfo"></p>
 </dialog>
+<dialog id="levelDialog" aria-labelledby="levelTitle">
+ <div class="flex between"><h2 id="levelTitle">Ustawienia piętra</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <form id="levelForm">
+ <label class="formlabel">Kondygnacja<input id="levelName" type="text" required maxlength="56"></label>
+ <div class="floor-grid">
+ <label class="formlabel">Wysokość pomieszczeń [m]<input id="levelHeight" type="text" inputmode="decimal" required></label>
+ <label class="formlabel">Grubość stropu z posadzką [m]<input id="levelSlab" type="text" inputmode="decimal" required></label>
+ </div>
+ <p class="small" id="levelInfo"></p>
+ <button class="btn light sm" type="button" id="resetOrigin">Przywróć wyrównanie do środka</button>
+ <p id="levelError" class="warn" role="alert" hidden></p>
+ <div class="flex end"><button class="btn blank" type="button" data-close>Anuluj</button><button class="btn green">Zapisz</button></div>
+ </form></dialog>
+<dialog id="riserDialog" aria-labelledby="riserTitle">
+ <div class="flex between"><h2 id="riserTitle">Połącz kondygnacje</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <form id="riserForm">
+ <p id="riserSource" class="small"></p>
+ <label class="formlabel">Przewód<select id="riserType"></select></label>
+ <label class="formlabel">Kondygnacja docelowa<select id="riserFloor"></select></label>
+ <label class="formlabel">Koniec połączenia<select id="riserEnd"></select></label>
+ <p class="infoNote small" id="riserNote"></p>
+ <p class="warn" role="alert" id="riserError" hidden></p>
+ <div class="flex end"><button type="button" class="btn blank" data-close>Anuluj</button><button class="btn green">Połącz i przejdź</button></div></form></dialog>
+<dialog id="sceneDialog" aria-labelledby="sceneTitle">
+ <div class="flex between"><h2 id="sceneTitle">Widok 3D</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
+ <div class="scene-controls">
+ <select id="sceneSystem" aria-label="Instalacja w 3D"></select><select id="sceneLevel" aria-label="Kondygnacja w 3D"></select>
+ <label><input type="checkbox" id="sceneMarks" checked> Punkty</label><label><input type="checkbox" id="sceneNames" checked> Opisy</label>
+ <label><input type="checkbox" id="scenePlans" checked> Rzuty</label>
+ <label>Rozsunięcie pięter <input type="range" min="0" max="6" step=".1" value="0" id="spread"></label>
+ </div>
+ <div class="scene-frame"><canvas id="scene" tabindex="0" aria-label="Model instalacji. Obracaj przeciągając lub użyj strzałek."></canvas>
+ <div class="scene-zoom"><button id="zoomUp" aria-label="Przybliż model">+</button><button id="zoomDown" aria-label="Oddal model">−</button><button id="reset3d">Dopasuj</button></div></div>
+ <div id="sceneReadout"></div>
+ <form id="sceneEdit" hidden><label>Wysokość od posadzki <input id="sceneZ" type="text" inputmode="decimal" maxlength="10" placeholder="0"> cm</label><button class="btn sm green">Ustaw wysokość</button><span id="sceneStatus" role="status"></span></form><p class="small" id="sceneHint"></p></dialog>
 <dialog id="create" aria-labelledby="newTitle">
  <div class="flex between"><h2 id="newTitle">Nowy projekt</h2><button class="x" aria-label="Zamknij" data-close>×</button></div>
  <form id="newForm">
-  <label class="formlabel" id="howWrap" hidden>Gdzie umieścić plan?<select id="uploadHow"><option value="fresh">Nowy projekt z czystym planem</option><option value="clone">Kopia aktualnego projektu z punktami</option></select></label>
+  <label class="formlabel" id="howWrap" hidden>Gdzie umieścić plan?<select id="uploadHow"><option value="fresh">Nowy projekt z czystym planem</option><option value="clone">Kopia aktualnego projektu z punktami</option><option value="floor">Nowe piętro w tym projekcie</option><option value="replace">Wymień rzut bieżącego piętra</option></select></label>
   <p class="infoNote small" id="placeNote" hidden></p>
-  <label class="formlabel">Nazwa projektu<input type="text" required maxlength="56" id="titleInput" placeholder="Wpisz nazwę projektu" autocomplete="off"></label>
+  <label class="formlabel"><span id="newNameLabel">Nazwa projektu</span><input type="text" required maxlength="56" id="titleInput" placeholder="Wpisz nazwę projektu" autocomplete="off"></label>
   <input id="upload" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden>
   <button type="button" class="file" id="browse" style="width:100%" data-i="upload"><strong id="fileName">Wybierz rzut z dysku</strong><small>JPG, PNG, WebP lub PDF</small></button>
   <label class="formlabel" id="pages" hidden>Strona z rzutem<select id="pickPage"></select></label>
@@ -190,7 +239,9 @@
  <div class="flex between"><h2 id="addTitle">Dodaj punkt</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
  <form id="addForm">
   <label class="formlabel"><span id="kindName">Rodzaj punktu</span><select id="typePicker"></select></label>
-  <label class="pdfMark" id="seriesOpt"><input type="checkbox" id="repeatPoint">Wstawiaj kolejne punkty tego typu</label>
+  <div id="mountFields"><label class="formlabel" id="systemField">Instalacja<select id="pointSystem"><option value="water">Woda</option><option value="heating">Ogrzewanie</option><option value="drain">Kanalizacja</option></select></label>
+<label class="formlabel">Wysokość względem posadzki [cm]<input type="text" inputmode="decimal" id="mountZ" placeholder="0" maxlength="10"></label></div>
+<label class="pdfMark" id="seriesOpt"><input type="checkbox" id="repeatPoint">Wstawiaj kolejne punkty tego typu</label>
   <p id="addHelp"></p>
   <div class="flex end"><button type="button" class="btn blank" data-close>Anuluj</button><button class="btn green" id="begin">Wskaż na rzucie</button></div>
  </form>
@@ -206,10 +257,10 @@
 </dialog>
 <dialog id="aboutInfo" aria-labelledby="aboutTitle">
  <div class="flex between"><h2 id="aboutTitle">O programie</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
- <p><b>InstalPlan</b> • wersja 1.0. Projekty instalacji domowych na wspólnym rzucie.</p>
+ <p><b>InstalPlan</b> • wersja 1.1. Projekty instalacji domowych na wspólnym rzucie.</p>
  <p>Kliknij „Wgraj plan domu” na ekranie startowym lub nad otwartym rzutem. Następnie wybierz plik z dysku. Wybierz branże. Na rzucie możesz dodawać punkty i trasy, zmienić skalę, obejrzeć warstwy razem i wydrukować aktualny widok.</p>
  <p>W widoku łączonym rysujesz na aktywnej warstwie. Ukrycie branży zachowuje jej elementy. Na rzucie wybierz „Drukuj / PDF” i pobierz arkusz A3. Po kalibracji możesz wybrać stałą skalę. W wycenie jest osobny przycisk pobierania PDF A4. Dla druku z przeglądarki wyłącz jej nagłówki i stopki.</p>
- <p class="infoNote">Projekty i wyceny są zapisywane lokalnie. Wyczyszczenie danych przeglądarki może je usunąć. Kliknij „Zapisz plik”, aby pobrać własną kopię. Zawiera ona także dane klienta, jeśli je podano. Przechowuj ją w bezpiecznym miejscu. Z dokumentu PDF wczytasz jedną stronę na projekt.</p>
+ <p class="infoNote">Projekty i wyceny są zapisywane lokalnie. Wyczyszczenie danych przeglądarki może je usunąć. Kliknij „Zapisz plik”, aby pobrać własną kopię. Zawiera ona także dane klienta, jeśli je podano. Przechowuj ją w bezpiecznym miejscu. Z dokumentu PDF wczytasz jedną stronę na kondygnację. Użyj „Dodaj piętro”, aby dołączyć kolejny plan. Wyrównaj rzuty, wskazując na każdym ten sam narożnik. Wybierz punkt hydrauliczny i „Połącz z piętrem”, aby poprowadzić pion.</p>
  <p>W Elektryce zacznij od rozdzielnicy i punktów. Przez „Połącz” wybierz obwód, następnie zaznaczaj odbiorniki i załamania trasy. W zakładce Rozdzielnica dodasz aparaty z własnej dokumentacji. W pozostałych branżach wybierz narzędzia obliczeniowe nad planem.</p>
  <p>Schematy mają charakter poglądowy. Wyniki są wstępne. Projekt i stan wykonanej instalacji wymagają osobnej weryfikacji. Nie ma połączenia z hurtownią.</p>
  <details><summary>InstalPlan · licencja MIT</summary><pre>@@MIT@@</pre></details>

@@ -67,19 +67,19 @@ const Vent = (() => {
       return { key, a, b, left: a.all + b.all - a.count - b.count, diff: delta(a.sum, b.sum) };
     });
   }
-  function geometry(i) {
-    if (!(Number.isFinite(current.ratio) && current.ratio > 0)) return null;
+  function geometry(i, ratio = current.ratio) {
+    if (!(Number.isFinite(ratio) && ratio > 0)) return null;
     if (
       !Array.isArray(i.path) ||
       i.path.length < 2 ||
       !i.path.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
     )
       return null;
-    const m = lengthOf(i.path) * current.ratio;
+    const m = lengthOf(i.path) * ratio;
     return Number.isFinite(m) && m > 0 ? m : null;
   }
-  function duct(i) {
-    const length = geometry(i),
+  function duct(i, ratio = current.ratio) {
+    const length = geometry(i, ratio),
       n = read(i, 'parallel'),
       d = read(i, 'diameter'),
       q = read(i, 'flow');
@@ -120,10 +120,10 @@ const Vent = (() => {
     }
     return result.join(', ');
   }
-  function items() {
+  function items(project = current) {
     const groups = new Map();
-    for (const i of list()) {
-      const d = i.path ? duct(i) : null;
+    for (const i of project.layers.r) {
+      const d = i.path ? duct(i, project.ratio) : null;
       const id =
         'r-' +
         i.t +

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ehnsTN1r3Szoly4TS6L5XTW1i+F+WN04z8NTwrgu+8=' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ULbf6EHBWm7u7e7io73Yp6Vzf7XbSMK3qhrxzvPtgqc=' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <title>InstalPlan • Projekt domu</title>
 <meta name="description" content="InstalPlan, otwarty edytor instalacji domowych. Elektryka, hydraulika i rekuperacja na wspólnym planie.">
 <style>
@@ -8422,7 +8422,7 @@ body[data-storage='busy'] {
   </aside>
  </div>
  <div class="onlyprint printFoot flex between"><span id="printDesc">Rzut poglądowy • bez stałej skali wydruku • do weryfikacji przed wykonaniem</span><span id="pDate"></span></div>
- <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.2 · Wersja robocza do weryfikacji projektanta</span></div>
+ <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.3 · Wersja robocza do weryfikacji projektanta</span></div>
 </main>
 <div role="status" id="alert" hidden></div>
 
@@ -8560,7 +8560,7 @@ body[data-storage='busy'] {
 </dialog>
 <dialog id="aboutInfo" aria-labelledby="aboutTitle">
  <div class="flex between"><h2 id="aboutTitle">O programie</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
- <p><b>InstalPlan</b> • wersja 1.2. Projekty instalacji domowych na wspólnym rzucie.</p>
+ <p><b>InstalPlan</b> • wersja 1.3. Projekty instalacji domowych na wspólnym rzucie.</p>
  <p>Kliknij „Wgraj plan domu” na ekranie startowym lub nad otwartym rzutem. Następnie wybierz plik z dysku. Wybierz branże. Na rzucie możesz dodawać punkty i trasy, zmienić skalę, obejrzeć warstwy razem i wydrukować aktualny widok.</p>
  <p>W widoku łączonym rysujesz na aktywnej warstwie. Ukrycie branży zachowuje jej elementy. Na rzucie wybierz „Drukuj / PDF” i pobierz arkusz A3. Po kalibracji możesz wybrać stałą skalę. W wycenie jest osobny przycisk pobierania PDF A4. Dla druku z przeglądarki wyłącz jej nagłówki i stopki.</p>
  <p class="infoNote">Projekty i wyceny są zapisywane lokalnie. Wyczyszczenie danych przeglądarki może je usunąć. Kliknij „Zapisz plik”, aby pobrać własną kopię. Zawiera ona także dane klienta, jeśli je podano. Przechowuj ją w bezpiecznym miejscu. Z dokumentu PDF wczytasz jedną stronę na kondygnację. Użyj „Dodaj piętro”, aby dołączyć kolejny plan. Wyrównaj rzuty, wskazując na każdym ten sam narożnik. Wybierz punkt hydrauliczny i „Połącz z piętrem”, aby poprowadzić pion.</p>
@@ -9649,10 +9649,12 @@ const ProjectData = (() => {
         }
       }
     }
+    if (p.sewer != null) ok(obj(p.sewer) && Object.values(p.sewer).every(simple));
     if (p.ozc != null) {
       const s = p.ozc;
       ok(
         obj(s) &&
+          Object.entries(s).every(([k, v]) => k === 'targets' || k === 'rooms' || simple(v)) &&
           simple(s.outside) &&
           simple(s.recovery) &&
           array(s.targets, 20) &&
@@ -9678,6 +9680,7 @@ const ProjectData = (() => {
                   'roof',
                   'floor',
                   'ground',
+                  'slab',
                   'zone',
                   'inside',
                   'point',
@@ -9729,6 +9732,7 @@ const ProjectData = (() => {
       for (const link of p.risers || []) {
         ok(
           obj(link) &&
+            Object.values(link).every(simple) &&
             ['ZW', 'CW', 'CO', 'KA'].includes(link.type) &&
             points.has(link.from) &&
             points.has(link.to) &&
@@ -14078,7 +14082,10 @@ const Backup = (() => {
       const payload = {
         format: 'INSTALPLAN',
         version:
-          p.ozc || p.sizing || [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
+          p.ozc ||
+          p.sizing ||
+          p.sewer ||
+          [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
             ? 3
             : p.floors?.length
               ? 2
@@ -15066,6 +15073,70 @@ const Design = (() => {
       ? Number(t)
       : null;
   }
+  // Parametry strefowe można zastąpić danymi z projektu lokalnego.
+  const climates = { I: [-16, 7.7], II: [-18, 7.9], III: [-20, 7.6], IV: [-22, 6.9], V: [-24, 5.5] };
+  function ground(s, area) {
+    const perimeter = num(s.perimeter, 0.01, 10000),
+      wall = num(s.thickness, 1, 300),
+      soil = num(s.soil, 0.05, 10),
+      resistance = num(s.resistance, 0, 100),
+      depth = num(s.depth, 0, 20),
+      edge = num(s.edge, -5, 5),
+      water = num(s.water, 0.1, 5),
+      annual = num(s.mean, -30, 30),
+      variation = num(s.variation, 0.1, 5);
+    if (
+      !(area > 0) ||
+      ![perimeter, wall, soil, resistance, depth, edge, water, annual, variation].every(Number.isFinite)
+    )
+      return null;
+    const B = (2 * area) / perimeter,
+      d = wall / 100 + soil * (0.17 + resistance + 0.04) + depth / 2;
+    const ug =
+      d < B ? ((2 * soil) / (Math.PI * B + d)) * Math.log1p((Math.PI * B) / d) : soil / (0.457 * B + d);
+    const u = (ug + (edge * perimeter) / area) * water * variation;
+    return u > 0 ? { B, d, ug, u, annual, area } : null;
+  }
+  function layerU(part) {
+    const rsi = num(part.rsi, 0, 5),
+      rse = num(part.rse, 0, 5);
+    if (rsi === null || rse === null) return null;
+    let R = rsi + rse;
+    for (let i = 1; i <= 5; i++) {
+      const d = part['cm' + i],
+        k = part['lambda' + i];
+      if (i > 1 && !String(d ?? '').trim() && !String(k ?? '').trim()) continue;
+      const cm = num(d, 0.001, 1000),
+        lambda = num(k, 0.001, 500);
+      if (cm === null || lambda === null) return null;
+      R += cm / (100 * lambda);
+    }
+    const correction = num(part.correction, 0, 10);
+    return correction === null ? null : 1 / R + correction;
+  }
+  // Dobowy pobór w temperaturze użytkowej. CWU i ogrzewanie pracują naprzemiennie.
+  function hotLoad(p, s, co) {
+    if (s.dhw !== 'auto') return { add: 0 };
+    const h = House.hotWater(p.house || {}),
+      hours = num(s.hours, 0.1, 23),
+      loss = num(s.loss, 0, 100),
+      storage = num(s.storage, 5, 54.99),
+      cold = num(p.house?.cold, 0, 40),
+      hot = num(p.house?.hot, 1, 90);
+    if (
+      ![co, h.annual, h.tank, hours, loss, storage, cold, hot].every(Number.isFinite) ||
+      storage < hot ||
+      storage <= cold ||
+      h.annual <= 0
+    )
+      return { add: null };
+    const energy = (h.annual / 365) * (1 + loss / 100),
+      power = energy / hours,
+      heat = (co * 24) / (24 - hours),
+      litres = (h.tank * (storage - cold)) / (hot - cold);
+    return { add: heat - co, energy, power, litres, storage, hours, heat };
+  }
+
   const names = {
     wall: 'Ściana netto',
     window: 'Okno',
@@ -15073,6 +15144,7 @@ const Design = (() => {
     roof: 'Dach / strop',
     floor: 'Podłoga na zewnątrz',
     ground: 'Grunt · U efektywne',
+    slab: 'Grunt · z geometrii płyty',
     zone: 'Strefa nieogrzewana',
     inside: 'Między pokojami',
     bridge: 'Mostek liniowy',
@@ -15083,6 +15155,7 @@ const Design = (() => {
     return {
       outside: h.outside ?? p.heat?.outside ?? '',
       recovery: h.vent === 'yes' ? (h.recovery ?? '') : h.vent === 'no' ? '0' : '',
+      climate: '',
       targets: Levels.all(p).map((_, i) => h['area' + i] ?? ''),
       rooms: [],
     };
@@ -15157,6 +15230,58 @@ const Design = (() => {
       };
     });
     const map = new Map(rows.map((r) => [r.id, r]));
+    const slabs = s.rooms.flatMap((r) => r.parts.filter((a) => a.kind === 'slab'));
+    const slab = ground(
+      s,
+      slabs.reduce((v, a) => v + (num(a.size, 0.0001, 1e6) || 0), 0),
+    );
+    if (slabs.length && s.rooms.some((r) => r.parts.some((a) => a.kind === 'slab') && r.level !== 0))
+      errors.push('Wspólna płyta musi być na najniższej kondygnacji.');
+    if (slabs.length && !slab) errors.push('Uzupełnij dane płyty na gruncie i średnią roczną.');
+    const airPeers = new Map(s.rooms.filter((r) => r.airFrom).map((r) => [r.id, r.airFrom]));
+    const visited = new Set();
+    for (const key of airPeers.keys()) {
+      const chain = new Set();
+      let id = key;
+      while (airPeers.has(id) && !visited.has(id)) {
+        if (chain.has(id)) {
+          errors.push('Pętla przepływu powietrza przy pokoju ' + map.get(id).name);
+          break;
+        }
+        chain.add(id);
+        id = airPeers.get(id);
+      }
+      for (const item of chain) visited.add(item);
+    }
+    for (const a of rows) {
+      a.transfer = 0;
+      a.outflow = 0;
+    }
+    for (const [i, r] of s.rooms.entries()) {
+      const a = rows[i],
+        peer = map.get(r.airFrom),
+        q = num(r.transferFlow, 0.001, 100000);
+      if (!r.airFrom) continue;
+      if (!peer || peer === a || q === null || r.vent === 'natural' || !peer.valid) {
+        errors.push(a.name + ' · sprawdź źródło i strumień powietrza transferowego.');
+        continue;
+      }
+      peer.outflow += q;
+      a.transfer = 0.34 * q * (a.temp - peer.temp);
+      if (a.air !== null) a.air += a.transfer;
+    }
+    for (const [i, r] of s.rooms.entries()) {
+      const a = rows[i];
+      if (a.outflow > (num(r.flow) || 0) + (r.airFrom ? num(r.transferFlow) || 0 : 0) + 1e-6)
+        errors.push(a.name + ' · transfer wyższy od dopływu powietrza.');
+      if (
+        slab &&
+        r.parts.filter((a) => a.kind === 'slab').reduce((n, a) => n + (num(a.size) || 0), 0) > a.area + 0.005
+      )
+        errors.push(a.name + ' · pole płyty przekracza powierzchnię pokoju.');
+      if (slab && r.parts.some((x) => x.kind === 'slab') && r.parts.some((x) => x.kind === 'ground'))
+        errors.push(a.name + ' · wybierz jedną metodę dla gruntu.');
+    }
     let exterior = 0;
     const shared = new Set(),
       covered = new Set();
@@ -15166,9 +15291,21 @@ const Design = (() => {
         const k = part.kind,
           q = k === 'point' ? 1 : num(part.size, 0.0001, 1e6);
         const bridge = k === 'bridge' || k === 'point',
-          u = num(part.u, bridge ? -10 : 0.0001, 100);
+          u =
+            k === 'slab'
+              ? slab?.u
+              : part.uMode === 'layers' && ['wall', 'roof', 'floor', 'zone', 'inside'].includes(k)
+                ? layerU(part)
+                : num(part.u, bridge ? -10 : 0.0001, 100);
         const peer = k === 'inside' ? map.get(part.peer) : null;
-        const to = k === 'zone' ? num(part.to, -65, 40) : k === 'inside' ? peer?.temp : outside;
+        const to =
+          k === 'slab'
+            ? slab?.annual
+            : k === 'zone'
+              ? num(part.to, -65, 40)
+              : k === 'inside'
+                ? peer?.temp
+                : outside;
         if (!Object.hasOwn(names, k) || ![q, u, to, a.temp].every(Number.isFinite) || peer === a) {
           errors.push(a.name + ' · sprawdź pozycję ' + (j + 1) + ' (' + (names[k] || 'przegroda') + ').');
           a.valid = false;
@@ -15189,7 +15326,7 @@ const Design = (() => {
             );
           shared.add(id + '/' + a.id);
         }
-        a.parts.push({ j, watts });
+        a.parts.push({ j, watts, u, to });
         if (peer) {
           a.internal += watts;
           peer.internal -= watts;
@@ -15221,6 +15358,7 @@ const Design = (() => {
     if (total <= 0 && rows.length) errors.push('Sprawdź sumę strat budynku.');
     return {
       rows,
+      slab,
       floors,
       errors,
       outside,
@@ -15234,29 +15372,48 @@ const Design = (() => {
     };
   }
 
-  // Panasonic Aquarea 2022–2023. Tamb, HC35, COP35, HC55, COP55.
-  // https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf
+  // Panasonic Aquarea 2026, s. 123, 126–127, 129–131. Tamb, HC35, COP35, HC55, COP55.
+  // https://www.panasonicproclub.com/uploads/LT/catalogues/AQUAREA_GEN_26_LR.pdf
   const catalog = {
-    'WH-MDC05J3E5': [
-      [-20, 4.16, 2.05, 3.43, 1.3],
-      [-15, 5, 2.3, 3.7, 1.51],
-      [-7, 5, 2.78, 5, 1.85],
-      [2, 5, 3.57, 5, 2.27],
-      [7, 5, 5.05, 5, 3.01],
+    'WH-WXG09ME5': [
+      [-25, 8.2, 1.95, 7.6, 1.33],
+      [-20, 8.2, 2.46, 7.6, 1.6],
+      [-15, 9, 2.73, 9, 2.01],
+      [-7, 9, 3.45, 9, 2.35],
+      [2, 9, 3.81, 9, 2.54],
+      [7, 9, 5.23, 9, 3.24],
     ],
-    'WH-MDC07J3E5': [
-      [-20, 4.66, 1.98, 4.23, 1.35],
-      [-15, 5.6, 2.33, 5, 1.51],
-      [-7, 6.8, 2.81, 6.3, 1.86],
-      [2, 7, 3.4, 6.3, 2.16],
-      [7, 7, 4.76, 7, 2.82],
+    'WH-WXG12ME5': [
+      [-25, 10.5, 1.89, 8.65, 1.47],
+      [-20, 11.2, 2.36, 10, 1.75],
+      [-15, 12, 2.63, 11, 2],
+      [-7, 12, 3, 12, 2.17],
+      [2, 12, 3.54, 12, 2.42],
+      [7, 12, 5.06, 12, 3.23],
     ],
-    'WH-MDC09J3E5': [
-      [-20, 6.43, 1.79, 4.83, 1.33],
-      [-15, 7.6, 2.23, 5.6, 1.47],
-      [-7, 7.5, 2.63, 7, 1.8],
-      [2, 7.45, 3.13, 7, 2.12],
-      [7, 9, 4.48, 8.95, 2.78],
+    'WH-WXG09ME8': [
+      [-25, 8.2, 1.95, 7.6, 1.33],
+      [-20, 8.2, 2.46, 7.6, 1.6],
+      [-15, 9, 2.73, 9, 2.01],
+      [-7, 9, 3.45, 9, 2.35],
+      [2, 9, 3.81, 9, 2.54],
+      [7, 9, 5.23, 9, 3.24],
+    ],
+    'WH-WXG12ME8': [
+      [-25, 10.5, 1.89, 9.7, 1.31],
+      [-20, 11.2, 2.36, 10.2, 1.67],
+      [-15, 12, 2.63, 12, 2],
+      [-7, 12, 3, 12, 2.17],
+      [2, 12, 3.54, 12, 2.42],
+      [7, 12, 5.06, 12, 3.23],
+    ],
+    'WH-WXG16ME8': [
+      [-25, 14.2, 1.82, 14, 1.33],
+      [-20, 14.2, 2.33, 14.2, 1.75],
+      [-15, 16, 2.39, 16, 1.84],
+      [-7, 16, 2.53, 16, 1.97],
+      [2, 16, 3.3, 16, 2.37],
+      [7, 16, 4.89, 16, 3.2],
     ],
     'WH-MXC09J3E5': [
       [-20, 9, 2.28, 7.9, 1.42],
@@ -15293,9 +15450,124 @@ const Design = (() => {
       [2, 16, 3.1, 16, 2.07],
       [7, 16, 4.52, 16, 2.86],
     ],
+    'WH-WDG05LE5': [
+      [-25, 2.45, 1.39, 3.6, 1.46],
+      [-20, 4.7, 2.15, 4.25, 1.65],
+      [-15, 5, 2.58, 5, 1.9],
+      [-7, 5, 3.01, 5, 2.12],
+      [2, 5, 3.52, 5, 2.34],
+      [7, 5, 5.05, 5, 3.07],
+    ],
+    'WH-WDG07LE5': [
+      [-25, 4.75, 1.88, 3.95, 1.42],
+      [-20, 5.5, 2.15, 4.9, 1.65],
+      [-15, 6, 2.4, 5.2, 1.8],
+      [-7, 5.8, 3.01, 5.8, 2.12],
+      [2, 6.85, 3.43, 6.25, 2.34],
+      [7, 7, 4.93, 7, 2.98],
+    ],
+    'WH-WDG09LE5': [
+      [-25, 6.05, 1.76, 4.65, 1.48],
+      [-20, 7, 1.97, 5.6, 1.63],
+      [-15, 7.4, 2.31, 6.3, 1.77],
+      [-7, 7, 2.8, 7, 2.13],
+      [2, 7, 3.41, 7, 2.41],
+      [7, 9, 4.55, 8.9, 3.03],
+    ],
+    'WH-MDC05J3E5': [
+      [-20, 4.16, 2.05, 3.43, 1.3],
+      [-15, 5, 2.3, 3.7, 1.51],
+      [-7, 5, 2.78, 5, 1.85],
+      [2, 5, 3.57, 5, 2.27],
+      [7, 5, 5.05, 5, 3.01],
+    ],
+    'WH-MDC07J3E5': [
+      [-20, 4.66, 1.98, 4.23, 1.35],
+      [-15, 5.6, 2.33, 5, 1.51],
+      [-7, 6.8, 2.81, 6.3, 1.86],
+      [2, 7, 3.4, 6.3, 2.16],
+      [7, 7, 4.76, 7, 2.82],
+    ],
+    'WH-MDC09J3E5': [
+      [-20, 6.43, 1.79, 4.83, 1.33],
+      [-15, 7.6, 2.23, 5.6, 1.47],
+      [-7, 7.5, 2.63, 7, 1.8],
+      [2, 7.45, 3.13, 7, 2.12],
+      [7, 9, 4.48, 8.95, 2.78],
+    ],
+    'WH-UXZ09KE5': [
+      [-20, 8.8, 1.84, 8.55, 1.45],
+      [-15, 9, 2.61, 9, 1.82],
+      [-7, 9, 3, 9, 2.1],
+      [2, 9, 3.69, 9, 2.31],
+      [7, 9, 5.03, 9, 3.07],
+    ],
+    'WH-UXZ12KE5': [
+      [-20, 11.5, 1.9, 8.7, 1.45],
+      [-15, 12, 2.45, 10.5, 1.69],
+      [-7, 12, 2.72, 12, 2],
+      [2, 12, 3.44, 12, 2.29],
+      [7, 12.1, 4.84, 12.1, 3.04],
+    ],
+    'WH-UXZ09KE8': [
+      [-20, 8.8, 1.84, 8.55, 1.45],
+      [-15, 9, 2.61, 9, 1.82],
+      [-7, 9, 3, 9, 2.1],
+      [2, 9, 3.69, 9, 2.31],
+      [7, 9, 5.03, 9, 3.07],
+    ],
+    'WH-UXZ12KE8': [
+      [-20, 11.5, 1.9, 8.7, 1.45],
+      [-15, 12, 2.45, 10.5, 1.69],
+      [-7, 12, 2.72, 12, 2.29],
+      [2, 12, 3.44, 12, 2.29],
+      [7, 12.1, 4.84, 12.1, 3.04],
+    ],
+    'WH-UXZ16KE8': [
+      [-20, 16, 1.95, 12, 1.29],
+      [-15, 16, 2.32, 16, 1.6],
+      [-7, 16, 2.39, 16, 1.71],
+      [2, 16, 3.1, 16, 2.07],
+      [7, 16, 4.38, 16, 2.72],
+    ],
+    'WH-UDZ03KE5': [
+      [-20, 2.52, 1.92, 2.12, 1.18],
+      [-15, 3.2, 2.34, 2.75, 1.43],
+      [-7, 3.3, 2.8, 3.2, 1.79],
+      [2, 3.2, 3.64, 3.2, 2.19],
+      [7, 3.2, 5.33, 3.2, 2.81],
+    ],
+    'WH-UDZ05KE5': [
+      [-20, 4.05, 2.08, 3.39, 1.37],
+      [-15, 5, 2.37, 4.3, 1.65],
+      [-7, 5, 2.79, 5, 1.89],
+      [2, 5, 3.57, 5, 2.29],
+      [7, 5, 5.1, 5, 3.03],
+    ],
+    'WH-UDZ07KE5': [
+      [-20, 4.45, 2.1, 3.9, 1.37],
+      [-15, 5.6, 2.35, 5, 1.56],
+      [-7, 5.75, 2.95, 5.35, 1.98],
+      [2, 6.85, 3.43, 6.25, 2.23],
+      [7, 7, 4.86, 7, 2.92],
+    ],
+    'WH-UDZ09KE5': [
+      [-20, 4.95, 2.04, 4.04, 1.35],
+      [-15, 7.4, 2.31, 5.4, 1.58],
+      [-7, 6.25, 2.84, 5.9, 1.93],
+      [2, 7, 3.4, 6.3, 2.18],
+      [7, 9, 4.55, 8.9, 2.93],
+    ],
+    'WH-UDZ12KE5': [
+      [-20, 8.8, 1.99, 7, 1.24],
+      [-15, 9.1, 2.46, 7.2, 1.71],
+      [-7, 10.1, 2.74, 8.4, 1.97],
+      [2, 11.5, 3.44, 9.2, 2.25],
+      [7, 12.1, 4.78, 12, 2.96],
+    ],
   };
   function point(data, t, w) {
-    if (!Number.isFinite(t) || !['35', '55'].includes(w)) return null;
+    if (!Array.isArray(data) || !Number.isFinite(t) || !['35', '55'].includes(w)) return null;
     const k = w === '35' ? 1 : 3;
     const a = data.findLast((row) => row[0] <= t),
       b = data.find((row) => row[0] >= t);
@@ -15308,6 +15580,10 @@ const Design = (() => {
     supply: p.house?.supply || p.energy?.pump?.supply || '35',
     phase: 'any',
     reserve: '0',
+    dhw: p.house && House.hotWater(p.house).annual > 0 ? 'auto' : 'off',
+    hours: '2',
+    storage: '50',
+    loss: '0',
     extra: '0',
     own: [],
   });
@@ -15324,13 +15600,14 @@ const Design = (() => {
     const { outside, kw } = demand(p, s),
       extra = num(s.extra, 0, 100),
       reserve = num(s.reserve, 0, 100);
+    const water = hotLoad(p, s, kw);
     const ready =
-      [outside, kw, extra, reserve].every(Number.isFinite) &&
+      [outside, kw, extra, reserve, water.add].every(Number.isFinite) &&
       kw > 0 &&
       kw <= 1000 &&
       ['35', '55'].includes(s.supply) &&
       ['1', '3', 'any'].includes(s.phase);
-    const target = ready ? kw * (1 + reserve / 100) + extra : null;
+    const target = ready ? (kw + water.add) * (1 + reserve / 100) + extra : null;
     const rows = Object.entries(catalog)
       .map(([name, data]) => ({ name: 'Panasonic ' + name, phase: name.endsWith('8') ? '3' : '1', data }))
       .concat(s.own.map((m, i) => ({ name: m.name.trim(), phase: m.phase, own: i, m })));
@@ -15355,7 +15632,13 @@ const Design = (() => {
         else {
           Object.assign(r, q);
           r.delta = r.capacity - target;
-          if (r.delta < -1e-9) r.reason = 'Za mała moc';
+          if (r.delta < -1e-9) r.reason = 'Za mała moc CO';
+          if (s.dhw === 'auto') {
+            const q55 = r.data ? point(r.data, outside, '55')?.capacity : num(m.dhwPower, 0.001, 1000);
+            r.hot = q55;
+            if (!r.reason && (!q55 || q55 + 1e-9 < water.power))
+              r.reason = q55 ? 'Za mała moc CWU' : 'Brak danych W55';
+          }
         }
       }
     }
@@ -15366,7 +15649,7 @@ const Design = (() => {
         (b.cop ?? 0) - (a.cop ?? 0),
     );
     const winner = rows.find((r) => !r.reason);
-    return { outside, kw, target, rows, winner };
+    return { outside, kw, target, rows, winner, water };
   }
   function selected(p, s = p.sizing) {
     if (!s) return null;
@@ -15376,7 +15659,8 @@ const Design = (() => {
       points = {};
     for (const t of [-7, 2, 7]) {
       const fixedZone =
-        s.source === 'rooms' && p.ozc.rooms.some((room) => room.parts.some((a) => a.kind === 'zone'));
+        s.source === 'rooms' &&
+        p.ozc.rooms.some((room) => room.parts.some((a) => ['zone', 'slab'].includes(a.kind)));
       const load = fixedZone && t !== outside ? null : demand(p, s, t).kw;
       if ((s.source !== 'direct' || t === outside) && load != null && load >= 0 && load <= 1000)
         loads[t] = String(Math.round(load * 1000) / 1000);
@@ -15387,6 +15671,7 @@ const Design = (() => {
     }
     const design = {
       name: r.name,
+      ...(s.dhw === 'auto' ? { water: hotLoad(p, s, kw), hot: r.hot } : {}),
       source: s.source,
       outside,
       supply: s.supply,
@@ -15427,7 +15712,23 @@ const Design = (() => {
       pump.supply !== p.sizing?.supply
     );
   }
-  return { num, names, defaults, balance, point, catalog, pumpDefaults, demand, ranking, selected, stale };
+  return {
+    num,
+    climates,
+    ground,
+    layerU,
+    hotLoad,
+    names,
+    defaults,
+    balance,
+    point,
+    catalog,
+    pumpDefaults,
+    demand,
+    ranking,
+    selected,
+    stale,
+  };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Design;
 
@@ -15642,7 +15943,7 @@ const Study = (() => {
             '<option value="' +
             safe(v) +
             '"' +
-            (String(o[k]) === v ? ' selected' : '') +
+            (String(o[k] ?? '') === v ? ' selected' : '') +
             '>' +
             safe(t) +
             '</option>',
@@ -15718,6 +16019,60 @@ const Rooms = (() => {
             door: p.house?.doorU,
             roof: p.house?.roofU,
           })[k];
+        const climate = {
+          '': 'Własne temperatury',
+          ...Object.fromEntries(
+            Object.entries(Design.climates).map(([z, [t]]) => [z, 'Strefa ' + z + ' · ' + t + ' °C']),
+          ),
+        };
+        function slabForm() {
+          if (!rooms.some((r) => r.parts.some((a) => a.kind === 'slab'))) return '';
+          return box(
+            'Płyta na gruncie',
+            sub(
+              'Jedna wspólna płyta. Pole obliczamy z powierzchni oznaczonych „Grunt · z geometrii płyty”. Podaj obwód odsłonięty, opór warstw bez oporów powierzchniowych oraz parametry gruntu z projektu.',
+            ) +
+              grid(
+                f(s, 'perimeter', 'Obwód zewnętrzny', 'm'),
+                f(s, 'thickness', 'Grubość ściany', 'cm'),
+                f(s, 'soil', 'λ gruntu', 'W/(m·K)'),
+                f(s, 'resistance', 'Opór warstw R', 'm²K/W'),
+                f(s, 'depth', 'Zagłębienie', 'm'),
+                f(s, 'edge', 'Mostek krawędzi ψ', 'W/(m·K)'),
+                f(s, 'water', 'Korekta wód gruntowych'),
+                f(s, 'variation', 'Korekta sezonowa'),
+              ) +
+              sub(
+                'Dla posadzki na poziomie terenu wpisz 0 m. Mostek krawędzi wpisz tylko raz. Współczynniki 1 oznaczają brak korekt. Ściany piwnicy rozlicz oddzielnie. Parametry wymagają potwierdzenia.',
+              ) +
+              '<div id="slabResult"></div>',
+          );
+        }
+        function layers(a, i) {
+          const method = choice(
+            a,
+            'uMode',
+            'Przenikanie',
+            { '': 'Gotowe U', layers: 'Oblicz z warstw' },
+            'mode' + i,
+          );
+          if (a.uMode !== 'layers') return method + f(a, 'u', 'U', 'W/(m²·K)', 'u' + i);
+          return (
+            method +
+            grid(f(a, 'rsi', 'Rsi', 'm²K/W', 'rsi' + i), f(a, 'rse', 'Rse', 'm²K/W', 'rse' + i)) +
+            sub('Podaj grubość i λ dla każdej warstwy jednorodnej. Pozostałe pary zostaw puste.') +
+            [1, 2, 3, 4, 5]
+              .map((n) =>
+                grid(
+                  f(a, 'cm' + n, 'Warstwa ' + n, 'cm', 'cm' + i + '_' + n),
+                  f(a, 'lambda' + n, 'λ', 'W/(m·K)', 'lambda' + i + '_' + n),
+                ),
+              )
+              .join('') +
+            f(a, 'correction', 'Poprawka ΔU', 'W/(m²·K)', 'correction' + i)
+          );
+        }
+
         function roomForm(r) {
           if (!r)
             return (
@@ -15753,13 +16108,17 @@ const Rooms = (() => {
                         k === 'bridge' ? 'm' : 'm²',
                         'size' + i,
                       ),
-                  f(
-                    a,
-                    'u',
-                    k === 'point' ? 'χ' : k === 'bridge' ? 'ψ' : k === 'ground' ? 'U efektywne' : 'U',
-                    k === 'point' ? 'W/K' : k === 'bridge' ? 'W/(m·K)' : 'W/(m²·K)',
-                    'u' + i,
-                  ),
+                  k === 'slab'
+                    ? sub('Parametry wspólnej płyty ustawisz nad danymi pokoju.')
+                    : ['wall', 'roof', 'floor', 'inside', 'zone'].includes(k)
+                      ? layers(a, i)
+                      : f(
+                          a,
+                          'u',
+                          k === 'point' ? 'χ' : k === 'bridge' ? 'ψ' : k === 'ground' ? 'U efektywne' : 'U',
+                          k === 'point' ? 'W/K' : k === 'bridge' ? 'W/(m·K)' : 'W/(m²·K)',
+                          'u' + i,
+                        ),
                   k === 'zone'
                     ? f(a, 'to', 'Temperatura strefy', '°C', 'to' + i)
                     : k === 'inside'
@@ -15807,6 +16166,12 @@ const Rooms = (() => {
                     grid(f(r, 'shield', 'Osłonięcie e', ''), f(r, 'eps', 'Wsp. wysokości ε', ''))
                 : f(r, 'leak', 'Infiltracja', '1/h'),
             ) +
+            (r.vent === 'mechanical' && rooms.length > 1
+              ? grid(
+                  choice(r, 'airFrom', 'Dopływ z pokoju', { ...peers, '': 'Brak transferu' }),
+                  r.airFrom ? f(r, 'transferFlow', 'Strumień z pokoju', 'm³/h') : '',
+                ) + sub('Wpisz powietrze transferowe osobno, bez doliczania go do nawiewu zewnętrznego.')
+              : '') +
             (r.infiltration === 'n50'
               ? sub(
                   'Metoda z materiałów PWr (2006). Infiltracja = 2 × n50 × e × ε. Podaj współczynniki z projektu.',
@@ -15820,7 +16185,7 @@ const Rooms = (() => {
             ) +
             '<h4>Przegrody i mostki</h4>' +
             sub(
-              'Od ścian odejmij okna i drzwi. Wspólną ścianę lub strop między pokojami wpisz tylko raz. Dla gruntu podaj U efektywne po korektach do zewnętrznej różnicy temperatur.',
+              'Od ścian odejmij okna i drzwi. Wspólną ścianę lub strop między pokojami wpisz tylko raz. Dla gruntu wybierz gotowe U efektywne lub obliczenia z geometrii wspólnej płyty.',
             ) +
             parts +
             actions(
@@ -15835,25 +16200,52 @@ const Rooms = (() => {
             '<div class="st-cols"><div class="st-stack">' +
             box(
               'Warunki projektowe',
-              grid(
-                f(s, 'outside', 'Temperatura zewnętrzna', '°C'),
-                f(s, 'recovery', 'Odzysk zimą · 0 bez odzysku', '%'),
+              sub(
+                'Bilans projektowy do weryfikacji. Pełnej zgodności z PN-EN 12831-1 i polskim załącznikiem nie potwierdzono.',
               ) +
+                choice(s, 'climate', 'Strefa klimatyczna w Polsce', climate) +
+                grid(
+                  f(s, 'mean', 'Średnia roczna do gruntu', '°C'),
+                  f(s, 'location', 'Miejscowość lub stacja', '', 'location', true),
+                ) +
+                sub(
+                  'Wybór strefy wstawia wartości orientacyjne. Sprawdź lokalizację na mapie i dostosuj temperatury do projektu.',
+                ) +
+                ref(
+                  'https://www.viessmann.edu.pl/wp-content/uploads/GE__AJT_13_05_2026.pdf#page=63',
+                  'Mapa stref',
+                ) +
+                grid(
+                  f(s, 'outside', 'Temperatura zewnętrzna', '°C'),
+                  f(s, 'recovery', 'Odzysk zimą · 0 bez odzysku', '%'),
+                ) +
                 sub(
                   'Sprawdź ogrzewany metraż każdego piętra. Dla nieogrzewanego wpisz 0. Dane początkowe pochodzą z zakładki „Straty ciepła”.',
                 ) +
                 grid(...levels.map((l, i) => f(s.targets, i, safe(Levels.name(l)), 'm²', 'target' + i))),
             ) +
+            slabForm() +
             box('Dane pokoju', roomForm(rooms[index]), 'st-editor') +
             '</div><div class="st-stack"><div id="roomTotal" aria-live="polite"></div><div id="roomList"></div></div></div>' +
             '<div id="roomReport"></div>' +
             box(
               'Zakres obliczeń',
               sub(
-                'Bilans stacjonarny. Przenikanie liczymy jako Σ(A × U × ΔT), mostki jako Σ(ψ × L × ΔT) + Σ(χ × ΔT). Wentylacja mechaniczna to 0,34 × [V̇ × (1 − η) + n × kubatura] × ΔT. Odzysk dotyczy powietrza zewnętrznego, przepływy między pokojami nie są wyznaczane. Dogrzewanie liczymy jednocześnie we wszystkich pokojach. Przegrody wspólne bilansujemy po obu stronach. Ujemną moc odbiornika ograniczamy do zera.',
+                'Bilans stacjonarny. Przenikanie liczymy jako Σ(A × U × ΔT), mostki jako Σ(ψ × L × ΔT) + Σ(χ × ΔT). Wentylacja mechaniczna to 0,34 × [V̇ × (1 − η) + n × kubatura] × ΔT. Odzysk dotyczy powietrza zewnętrznego, transfery między pokojami dodają 0,34 × V̇ × różnica temperatur w pokoju odbierającym. Dogrzewanie liczymy jednocześnie we wszystkich pokojach. Przegrody wspólne bilansujemy po obu stronach. Ujemną moc odbiornika ograniczamy do zera.',
               ) +
                 sub(
                   'Do weryfikacji projektanta pozostają warunki klimatyczne, efektywne straty do gruntu, mostki, strumienie powietrza i dogrzewanie. Kalkulator nie poświadcza zgodności z PN-EN 12831-1 ani jej załącznikiem krajowym.',
+                ) +
+                sub(
+                  'Grunt: B′ = 2A/P. Straty wynikają z U płyty, korekt wód i sezonu oraz różnicy między temperaturą pokoju a średnią roczną. U z warstw = 1/(Rsi + Σd/λ + Rse) + ΔU.',
+                ) +
+                ref(
+                  'https://www.users.fs.cvut.cz/~zmrhavla/EE/07_EE_Heating_Load.pdf#page=33',
+                  'ČVUT · przenikanie do gruntu',
+                ) +
+                ref(
+                  'https://ios.edu.pl/wp-content/uploads/2018/02/WIELOWARIANTOWA-ANALIZA.pdf#page=56',
+                  'IOŚ · parametry stref',
                 ) +
                 ref('https://sklep.pkn.pl/pn-en-12831-1-2017-08e.html', 'PKN · zakres normy') +
                 ' · ' +
@@ -15895,6 +16287,13 @@ const Rooms = (() => {
         function refresh() {
           const b = Design.balance(p, s),
             ok = b.kw !== null;
+          if ($('slabResult'))
+            $('slabResult').innerHTML = b.slab
+              ? stat('Powierzchnia płyty', v(b.slab.area, 'm²')) +
+                stat('Wymiar B′', v(b.slab.B, 'm')) +
+                stat('U gruntu', v(b.slab.ug, 'W/(m²·K)', 3)) +
+                stat('Po korektach do średniej rocznej', v(b.slab.u, 'W/(m²·K)', 3))
+              : flag('Uzupełnij dane płyty.');
           $('roomTotal').innerHTML = box(
             'Obciążenie cieplne',
             hero('CO przy ' + v(b.outside, '°C'), v(b.kw, 'kW', 3)) +
@@ -15940,7 +16339,11 @@ const Rooms = (() => {
           );
           if (rooms[index])
             rooms[index].parts.forEach((a, i) => {
-              tx('part' + i, v(b.rows[index].parts.find((part) => part.j === i)?.watts, 'W', 1));
+              const pos = b.rows[index].parts.find((part) => part.j === i);
+              tx(
+                'part' + i,
+                v(pos?.watts, 'W', 1) + (a.uMode === 'layers' ? ' · U = ' + v(pos?.u, 'W/(m²·K)', 3) : ''),
+              );
             });
           $('roomReport').innerHTML = ok
             ? box(
@@ -15956,7 +16359,28 @@ const Rooms = (() => {
             : '';
         }
         function changed(o, k) {
+          if (k === 'climate' && Object.hasOwn(Design.climates, s.climate))
+            [s.outside, s.mean] = Design.climates[s.climate];
+          if (k === 'outside' || k === 'mean') {
+            s.climate = '';
+            el.querySelector('[data-field=climate]').value = '';
+          }
+          if (k === 'vent' && o.vent === 'natural') o.airFrom = '';
+          if (k === 'uMode' && o.uMode === 'layers') {
+            o.rsi ??= o.kind === 'roof' ? 0.1 : o.kind === 'floor' ? 0.17 : 0.13;
+            o.rse ??= o.kind === 'inside' ? 0.13 : 0.04;
+            o.correction ??= 0;
+          }
           if (k === 'kind') {
+            o.uMode = '';
+            if (o.kind === 'slab') {
+              s.perimeter ??= p.house?.perimeter0 ?? '';
+              s.thickness ??= p.house?.wall ?? '';
+              s.depth ??= 0;
+              s.edge ??= 0;
+              s.water ??= 1;
+              s.variation ??= 1;
+            }
             const u = baseU(o.kind);
             o.u = u == null ? '' : String(Math.round(Number(String(u).replace(',', '.')) * 1e6) / 1e6);
             o.size = '';
@@ -15978,18 +16402,33 @@ const Rooms = (() => {
             const b = Design.balance(p, s);
             if (b.kw !== null)
               csv('OZC', [
+                ['Stacja', s.location, 'Strefa', s.climate, 'Średnia roczna °C', s.mean],
+                ...(b.slab
+                  ? [['Płyta m²', b.slab.area, 'B′ m', b.slab.B, 'Ug', b.slab.ug, 'U po korektach', b.slab.u]]
+                  : []),
                 ['Temperatura zewnętrzna °C', b.outside],
                 ['Odzysk %', Design.num(s.recovery)],
                 columns,
                 ...b.rows.map(record),
                 ['Moc budynku kW', b.kw],
                 [],
-                ['Pokój', 'Rodzaj wentylacji', 'Efektywny strumień m³/h', 'Infiltracja 1/h'],
+                [
+                  'Pokój',
+                  'Rodzaj wentylacji',
+                  'Efektywny strumień m³/h',
+                  'Infiltracja 1/h',
+                  'Transfer z pokoju',
+                  'm³/h',
+                  'W transferu',
+                ],
                 ...b.rows.map((a, i) => [
                   a.name,
                   rooms[i].vent === 'natural' ? 'Naturalna' : 'Mechaniczna',
                   a.effective,
                   a.rate,
+                  rooms.find((r) => r.id === rooms[i].airFrom)?.name || '',
+                  rooms[i].airFrom ? Design.num(rooms[i].transferFlow) : 0,
+                  a.transfer,
                 ]),
                 [],
                 [
@@ -16001,18 +16440,14 @@ const Rooms = (() => {
                   'W',
                 ],
                 ...b.rows.flatMap((a, i) =>
-                  a.parts.map(({ j, watts }) => {
+                  a.parts.map(({ j, watts, u, to }) => {
                     const part = rooms[i].parts[j];
                     return [
                       a.name,
                       Design.names[part.kind],
                       part.kind === 'point' ? 1 : Design.num(part.size),
-                      Design.num(part.u),
-                      part.kind === 'zone'
-                        ? Design.num(part.to)
-                        : part.kind === 'inside'
-                          ? b.rows.find((row) => row.id === part.peer).temp
-                          : b.outside,
+                      u,
+                      to,
                       watts,
                     ];
                   }),
@@ -16026,6 +16461,7 @@ const Rooms = (() => {
               act === 'clone'
                 ? {
                     ...structuredClone(r),
+                    airFrom: '',
                     name: r.name.slice(0, 60) + ' (kopia)',
                     parts: structuredClone(r.parts.filter((x) => x.kind !== 'inside')),
                   }
@@ -16048,7 +16484,10 @@ const Rooms = (() => {
           } else if (act === 'drop') {
             if (!confirm('Usunąć pokój i jego wspólne przegrody?')) return;
             rooms.splice(index, 1);
-            for (const x of rooms) x.parts = x.parts.filter((a) => a.kind !== 'inside' || a.peer !== r.id);
+            for (const x of rooms) {
+              x.parts = x.parts.filter((a) => a.kind !== 'inside' || a.peer !== r.id);
+              if (x.airFrom === r.id) x.airFrom = '';
+            }
             index = Math.max(0, index - 1);
           } else if (act === 'part' || act === 'bridge') {
             if (r.parts.length >= 250) return notify('Limit 250 pozycji na pokój.');
@@ -16109,9 +16548,23 @@ const Sizing = (() => {
                   choice(s, 'phase', 'Zasilanie elektryczne', { any: 'Wszystkie', ...phases }),
                 ) +
                 grid(f(s, 'reserve', 'Zapas mocy CO', '%'), f(s, 'extra', 'Dodatkowa moc', 'kW')) +
-                sub(
-                  'Wymagana moc = CO × (1 + zapas) + dodatkowa moc. Wpisz tylko dodatki z projektu, np. na przygotowanie CWU. Dla samego CO pozostaw oba pola na 0.',
-                ),
+                choice(s, 'dhw', 'Przygotowanie ciepłej wody', {
+                  off: 'Tylko CO lub ręczny dodatek',
+                  auto: 'CO i CWU z danych domu',
+                }) +
+                (s.dhw === 'auto'
+                  ? grid(
+                      f(s, 'hours', 'Czas pracy na CWU', 'h/dobę'),
+                      f(s, 'storage', 'Temperatura zasobnika', '°C'),
+                      f(s, 'loss', 'Straty zasobnika i cyrkulacji', '%'),
+                    ) +
+                    sub(
+                      'Uzupełnij pobór w „Stratach ciepła”. CO pracuje przez pozostałe godziny doby. Moc CWU sprawdzamy osobno przy W55 dla zasobnika poniżej 55 °C. Nie dodawaj ponownie CWU w polu dodatkowej mocy.',
+                    ) +
+                    actions(btn('water', 'Otwórz dane CWU'))
+                  : sub(
+                      'Cel CO = obciążenie × (1 + zapas) + dodatkowa moc. Dla samego CO możesz zostawić oba pola na 0.',
+                    )),
             ) +
             '</div><div id="winner" aria-live="polite"></div></div><div id="candidates"></div>' +
             box(
@@ -16136,6 +16589,9 @@ const Sizing = (() => {
                         choice(m, 'supply', 'Woda', supply, 'supply' + i),
                         f(m, 'output', 'Moc CO', 'kW', 'output' + i),
                         f(m, 'cop', 'COP', '', 'cop' + i),
+                        s.dhw === 'auto'
+                          ? f(m, 'dhwPower', 'Moc przy W55 i tej samej temperaturze', 'kW', 'dhwPower' + i)
+                          : '',
                       ) +
                       '</div>',
                   )
@@ -16145,14 +16601,14 @@ const Sizing = (() => {
             box(
               'Jak czytać wynik',
               sub(
-                'Wybieramy najmniejszą moc pokrywającą cel w jednym punkcie pracy. Przy remisie pierwszeństwo ma wyższy COP. Porównanie zakłada pokrycie całej mocy bez grzałki. Nie weryfikuje minimalnej modulacji, taktowania, hałasu, defrostu, dostępności modelu ani wydajności CWU. Przed zakupem sprawdź kartę, instalację i dobór z projektantem.',
+                'Wybieramy najmniejszą moc pokrywającą cel w jednym punkcie pracy. Przy remisie pierwszeństwo ma wyższy COP. Porównanie zakłada pokrycie całej mocy bez grzałki. Nie weryfikuje minimalnej modulacji, taktowania, hałasu, defrostu, dostępności modelu ani czasu ładowania przez konkretną wężownicę. Przed zakupem sprawdź kartę, instalację i dobór z projektantem.',
               ) +
                 sub(
-                  'Katalog historyczny Panasonic Aquarea J. Dla W35 i W55 użyto mocy HC i COP przy −20, −15, −7, +2 i +7 °C. Między punktami interpolujemy liniowo. Poza tabelą wymagamy własnej karty.',
+                  'Aquarea J, K, L i M. Tabele W35 i W55 od −20 do +7 °C, wybrane jednostki od −25 °C. Pomiędzy punktami interpolacja liniowa, poza zakresem tylko własna karta.',
                 ) +
                 ref(
-                  'https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf#page=57',
-                  'Panasonic 2022–2023 · MDC i MXC',
+                  'https://www.panasonicproclub.com/uploads/LT/catalogues/AQUAREA_GEN_26_LR.pdf#page=123',
+                  'Panasonic 2026 · s. 123, 126–127, 129–131',
                 ),
             )
           );
@@ -16166,11 +16622,34 @@ const Sizing = (() => {
             'Wynik doboru',
             hero('Cel przy ' + v(a.outside, '°C') + ' / W' + safe(s.supply), v(a.target, 'kW', 3)) +
               stat('Obciążenie CO', v(a.kw, 'kW', 3)) +
+              (s.dhw === 'auto'
+                ? a.water.add === null
+                  ? flag('Sprawdź dane CWU, temperaturę zasobnika i godziny pracy.')
+                  : stat('Energia CWU z uwzględnieniem strat', v(a.water.energy, 'kWh/dobę')) +
+                    stat('Dostępna woda po zmieszaniu', v(a.water.litres, 'l')) +
+                    stat('Wymagana moc CWU', v(a.water.power, 'kW', 3)) +
+                    stat('Zwiększenie mocy CO na czas przerwy', v(a.water.add, 'kW', 3)) +
+                    (w ? stat('Moc pompy przy W55', v(w.hot, 'kW', 3)) : '')
+                : '') +
               (w
                 ? '<h4>' +
                   name +
                   '</h4>' +
                   stat('Moc grzewcza', v(w.capacity, 'kW', 3)) +
+                  (w.data
+                    ? '<details><summary>Sprawdź punkty pracy</summary>' +
+                      table(
+                        ['Powietrze', 'Moc W35', 'COP', 'Moc W55', 'COP'],
+                        w.data.map(([t, h, c, h55, c55]) => [
+                          v(t, '°C'),
+                          v(h, 'kW'),
+                          v(c),
+                          v(h55, 'kW'),
+                          v(c55),
+                        ]),
+                      ) +
+                      '</details>'
+                    : '') +
                   stat('Nadwyżka względem celu', v(w.delta, 'kW', 3)) +
                   stat('COP', v(w.cop, '', 3)) +
                   sub(
@@ -16198,11 +16677,12 @@ const Sizing = (() => {
           $('candidates').innerHTML = box(
             'Porównanie modeli',
             table(
-              ['Model', 'Fazy', 'Moc CO', 'COP', 'Bilans', 'Ocena'],
+              ['Model', 'Fazy', 'Moc CO', ...(s.dhw === 'auto' ? ['Moc W55'] : []), 'COP', 'Bilans', 'Ocena'],
               a.rows.map((r) => [
                 safe(r.name || 'Brak nazwy') + (r.m ? ' · własny' : ''),
                 safe(r.phase),
                 v(r.capacity, 'kW', 3),
+                ...(s.dhw === 'auto' ? [v(r.hot, 'kW', 3)] : []),
                 v(r.cop, '', 3),
                 v(r.delta, 'kW', 3),
                 r === w ? '<b class="st-good">Propozycja</b>' : r.reason || 'Pokrywa cel',
@@ -16214,6 +16694,12 @@ const Sizing = (() => {
           );
         }
         function click(k) {
+          if (k === 'water') {
+            p.heatMode = 'house';
+            save();
+            navigate('heat');
+            return;
+          }
           if (k === 'edit') {
             if (s.source !== 'rooms') p.heatMode = s.source === 'house' ? 'house' : 'manual';
             save();
@@ -16245,7 +16731,19 @@ const Sizing = (() => {
           draw();
           if (k === 'add') el.querySelector('[data-field="model' + (s.own.length - 1) + '"]').focus();
         }
-        return { main, refresh, click, commit: () => (p.sizing = s) };
+        return {
+          main,
+          refresh,
+          click,
+          changed(o, k) {
+            if (k === 'dhw') {
+              s.hours ??= '2';
+              s.loss ??= '0';
+              s.storage ??= '50';
+            }
+          },
+          commit: () => (p.sizing = s),
+        };
       },
     );
   }
@@ -16393,7 +16891,7 @@ const DrainView = (() => {
               actions(btn('new', 'Narysuj kanalizację', true));
           return (
             '<div class="st-cols">' +
-            box('Przewód na piętrze', start) +
+            box('Przewód na piętrze', start + actions(btn('network', 'Sprawdź całą sieć KA'))) +
             '<div id="drainResult" aria-live="polite"></div></div><div id="drainList"></div>' +
             box(
               'Kryteria i ograniczenia',
@@ -16401,7 +16899,7 @@ const DrainView = (() => {
                 'Spadek [%] = różnica rzędnych dna [cm] / długość w rzucie [m]. W profilu pion jest powiększony. Tabela i 3D korzystają z tych samych rzędnych. Bez profilu 3D używa stałej wysokości trasy. Wycena nadal podaje długości w rzucie.',
               ) +
                 sub(
-                  'Sprawdzamy każdy odcinek trasy KA oddzielnie. Piony między piętrami są poza zakresem. Sprawdź również połączenia tras, średnice, wentylację, dopuszczalne długości i przepustowość z projektantem.',
+                  'Tutaj sprawdzisz profil trasy. W zakładce „Sieć KA” połączysz obliczenia dla wszystkich pięter, sprawdzisz piony, średnice i obciążenia.',
                 ) +
                 ref(
                   'https://mediahub.wavin.com/asset/1d07e17b-5b6a-484a-8c17-18cdbd91c5cc/Systemy-kanalizacji-wewnetrznej-Katalog-produktow.pdf#page=18',
@@ -16499,6 +16997,7 @@ const DrainView = (() => {
             : '';
         }
         function click(k) {
+          if (k === 'network') return navigate('network');
           if (k === 'new') {
             navigate('plan');
             FloorUI.activate('drain', true);
@@ -16547,6 +17046,530 @@ const DrainView = (() => {
               editing = input;
               input.onblur = () => (editing = null);
             }
+          },
+        };
+      },
+    );
+  }
+  return { render };
+})();
+
+;
+
+// network.js
+// Sieć grawitacyjna. Współrzędne w obrębie kondygnacji, przepływy w l/s.
+// https://mediahub.wavin.com/m/2956a083e4f814c3/original/-ENG-AS-Technical-manual.pdf#page=23
+const Network = (() => {
+  const appliances = {
+    basin: ['Umywalka / bidet', 0.5, 40],
+    shower: ['Prysznic bez korka', 0.6, 50],
+    tub: ['Wanna', 0.8, 50],
+    sink: ['Zlew', 0.8, 50],
+    washer: ['Pralka do 6 kg', 0.8, 50],
+    dishwasher: ['Zmywarka', 0.8, 50],
+    wc: ['WC 6 l', 2, 80],
+    large: ['WC 9 l', 2.5, 100],
+  };
+  const stacks = {
+    60: [0.5, 0.7],
+    70: [1.5, 2],
+    80: [2, 2.6],
+    90: [2.7, 3.5],
+    100: [4, 5.2],
+    125: [5.8, 7.6],
+    150: [9.85, 12.4],
+  };
+  function capacity(bore, slope, n) {
+    if (!(bore > 0 && slope > 0 && n > 0)) return null;
+    const d = bore / 1000;
+    return (((1000 * Math.PI * d * d) / 8) * (d / 4) ** (2 / 3) * Math.sqrt(slope / 100)) / n;
+  }
+  const risers = (p) =>
+    Levels.links(p)
+      .filter((l) => l.type === 'KA')
+      .map((l) => {
+        const [top, bottom] = Levels.index(l.a.f) > Levels.index(l.b.f) ? [l.a, l.b] : [l.b, l.a];
+        return { top, bottom, offset: l.horizontal, link: p.risers[l.i] };
+      });
+  function parts(p) {
+    const lines = [],
+      points = [],
+      vertical = risers(p),
+      ends = new Set(vertical.flatMap((r) => [r.top.point.id, r.bottom.point.id]));
+    for (const f of Levels.all(p))
+      for (const z of f.layers.h) {
+        if (z.path && z.t === 'KA') lines.push({ f, z });
+        if (!z.path && (z.t === 'K' || Levels.network(z) === 'drain' || ends.has(z.id)))
+          points.push({ f, z });
+      }
+    return { lines, points, vertical };
+  }
+  function analyse(p) {
+    const cfg = p.sewer || {},
+      k = Design.num(cfg.frequency ?? 0.5, 0.1, 2),
+      n = Design.num(cfg.roughness ?? 0.011, 0.005, 0.1);
+    const { lines, points, vertical } = parts(p),
+      nodes = new Map(),
+      edges = [],
+      errors = new Set(),
+      notes = new Set();
+    const base = Levels.elevations(p);
+    const add = (id, text) => errors.add(id + ' · ' + text);
+    const num = Design.num;
+    const get = (f, x, y) => {
+      const key = Levels.index(f) + ':' + x.toFixed(5) + ',' + y.toFixed(5);
+      if (!nodes.has(key))
+        nodes.set(key, { x, y, f, key, in: [], out: [], du: 0, max: 0, continuous: 0, min: 0, marker: null });
+      return nodes.get(key);
+    };
+    const id = (a) => a.marker?.id || a.out[0]?.id || a.in[0]?.id || Levels.name(a.f);
+    const connect = (e) => {
+      edges.push(e);
+      e.a.out.push(e);
+      e.b.in.push(e);
+    };
+    if (!k || !n) add('Parametry', 'Sprawdź współczynniki K i n');
+    if (!lines.length && !vertical.length) add('Sieć', 'Brak przewodów KA');
+    let outlets = 0,
+      sources = 0;
+    for (const { f, z } of points) {
+      const a = get(f, z.x, z.y);
+      if (a.marker) add(z.id, 'Nakłada się na punkt ' + a.marker.id);
+      a.marker = z;
+      const type = z.kaRole || '';
+      if (type === 'outlet') {
+        outlets++;
+        a.end = true;
+        continue;
+      }
+      if (type === 'junction') continue;
+      if (Object.hasOwn(appliances, type)) {
+        [, a.du, a.min] = appliances[type];
+        a.max = a.du;
+      } else if (type === 'custom') {
+        const highest = num(z.kaMax, 0, 100),
+          du = num(z.kaDu, 0, 10000),
+          min = num(z.kaMin, 10, 1000),
+          q = num(z.kaFlow, 0, 1000);
+        if (
+          du === null ||
+          highest === null ||
+          highest > du ||
+          (du > 0 && !highest) ||
+          !min ||
+          q === null ||
+          du + q <= 0
+        )
+          add(z.id, 'Uzupełnij DU, przepływ stały i minimalne DN');
+        else {
+          a.du = du;
+          a.max = highest;
+          a.min = min;
+          a.continuous = q;
+        }
+      } else {
+        add(z.id, 'Określ rolę punktu');
+        continue;
+      }
+      sources++;
+    }
+    // Na odcinku prostym wyłącznie jawny punkt sieci tworzy trójnik.
+    const markers = new Map();
+    for (const a of nodes.values()) {
+      if (!markers.has(a.f)) markers.set(a.f, []);
+      markers.get(a.f).push(a);
+    }
+    for (const list of markers.values()) list.sort((a, b) => a.x - b.x);
+    function* between(f, x1, x2) {
+      const arr = markers.get(f) || [],
+        start = Math.min(x1, x2) - 1e-5,
+        end = Math.max(x1, x2) + 1e-5;
+      let lo = 0,
+        hi = arr.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (arr[mid].x < start) lo = mid + 1;
+        else hi = mid;
+      }
+      for (let i = lo; i < arr.length && arr[i].x <= end; i++) yield arr[i];
+    }
+    for (const { f, z } of lines) {
+      const c = Drain.check(z, f.ratio),
+        dn = num(z.kaDN, 10, 1000),
+        d = num(z.kaBore, 5, 1200);
+      if (!c.ok) add(z.id, c.message);
+      if (c.assumed) notes.add(z.id + ' · interpolowane rzędne (' + c.assumed + ')');
+      if (!Number.isInteger(dn) || !d) add(z.id, 'Podaj DN i średnicę wewnętrzną');
+      if (d && dn && (d > dn * 1.25 || d < dn * 0.5)) add(z.id, 'Sprawdź zgodność średnicy wewnętrznej z DN');
+      for (let i = 1; i < z.path.length; i++) {
+        const a = get(f, ...z.path[i - 1]),
+          b = get(f, ...z.path[i]),
+          seg = c.segments[i - 1];
+        const dx = b.x - a.x,
+          dy = b.y - a.y,
+          len2 = dx * dx + dy * dy;
+        const cuts = [
+          { node: a, t: 0 },
+          { node: b, t: 1 },
+        ];
+        for (const node of between(f, a.x, b.x)) {
+          if (node === a || node === b || !len2) continue;
+          const t = ((node.x - a.x) * dx + (node.y - a.y) * dy) / len2;
+          if (t > 0 && t < 1 && Math.hypot(node.x - a.x - t * dx, node.y - a.y - t * dy) < 1e-5)
+            cuts.push({ node, t });
+        }
+        cuts.sort((x, y) => x.t - y.t);
+        const elevation = (t) => (c.z ? c.z[i - 1] + t * (c.z[i] - c.z[i - 1]) : undefined);
+        for (let j = 1; j < cuts.length; j++) {
+          const start = cuts[j - 1],
+            end = cuts[j];
+          connect({
+            a: start.node,
+            b: end.node,
+            dn,
+            d,
+            id: z.id + ' / ' + i + (cuts.length > 2 ? '.' + j : ''),
+            route: z,
+            vector: [dx, dy],
+            from: elevation(start.t),
+            to: elevation(end.t),
+            slope: seg?.slope,
+            length: seg ? seg.length * (end.t - start.t) : undefined,
+            cap: capacity(d, seg?.slope, n),
+            issue: seg?.issue,
+          });
+        }
+      }
+    }
+    for (const { top, bottom, offset, link } of vertical) {
+      const a = get(top.f, top.point.x, top.point.y),
+        b = get(bottom.f, bottom.point.x, bottom.point.y);
+      const dn = num(link.kaDN),
+        label = top.point.id + ' ↓ ' + bottom.point.id;
+      const cap = stacks[dn]?.[link.kaVent === 'swept' ? 1 : 0];
+      if (!cap) add(label, 'Wybierz DN pionu');
+      if (!['standard', 'swept'].includes(link.kaVent)) add(label, 'Potwierdź wentylację główną i typ wlotu');
+      if (offset === null) add(label, 'Ustaw skalę na obu kondygnacjach');
+      else if (offset > 0.01)
+        add(
+          label,
+          'Przesunięcie pionu o ' + Number(offset.toFixed(3)) + ' m. Narysuj osobny odcinek poziomy',
+        );
+      connect({ a, b, id: label, dn, cap, vertical: true, top, bottom });
+    }
+    if (!sources) add('Sieć', 'Brak określonych przyborów');
+    if (!outlets) add('Sieć', 'Oznacz punkt końcowy jako odpływ z budynku');
+    const queue = [];
+    for (const a of nodes.values()) {
+      const who = id(a);
+      if (a.end && a.out.length) add(who, 'Odpływ ma dalszy przewód. Sprawdź kierunek');
+      if (!a.end && !a.out.length) add(who, 'Brak drogi odpływu. Sprawdź połączenie końca');
+      if (a.out.length > 1) add(who, 'Rozgałęzienie w kierunku odpływu. Sprawdź kierunki');
+      if (!a.in.length && !a.du && !a.continuous) add(who, 'Brak dopływu lub odłączony punkt');
+      if (!a.in.length) queue.push(a);
+      a.left = a.in.length;
+      const incoming = a.in.filter((e) => !e.vertical && Number.isFinite(e.to));
+      const downstream = a.out.find((e) => !e.vertical);
+      a.invert = downstream?.from ?? (incoming.length ? Math.min(...incoming.map((e) => e.to)) : a.marker?.z);
+      for (const e of incoming)
+        if (Number.isFinite(downstream?.from)) {
+          if (e.to + 0.001 < downstream.from)
+            add(who, 'Podniesienie dna na połączeniu ' + e.id + ' → ' + downstream.id);
+          if (e.to > downstream.from + 0.001)
+            notes.add(who + ' · uskok dna na połączeniu ' + e.id + ' → ' + downstream.id);
+        }
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const a = queue[i];
+      for (const e of a.out) {
+        const b = e.b;
+        if (e.vertical) {
+          e.drop = 100 * (base[Levels.index(a.f)] - base[Levels.index(b.f)]) + a.invert - b.invert;
+          if (!Number.isFinite(e.drop) || e.drop <= 0) add(e.id, 'Nieprawidłowe wysokości pionu');
+        }
+        if (e.dn && e.dn < a.min) add(e.id, 'Redukcja średnicy lub za małe DN. Minimum DN ' + a.min);
+        e.du = a.du;
+        e.q = k ? Math.max(a.max, k * Math.sqrt(a.du)) + a.continuous : null;
+        if (e.q > 0 && e.cap > 0 && e.q > e.cap + 1e-8) add(e.id, 'Przekroczona przepustowość');
+        if (e.issue) add(e.id, e.issue);
+        if (!e.vertical) {
+          const prev = a.in.length === 1 ? a.in[0] : null;
+          const carry = prev && !prev.vertical && prev.route.approach === e.route.approach;
+          e.run = (carry ? prev.run : 0) + (e.length || 0);
+          e.origin = carry ? prev.origin : e.from;
+          e.bends = carry ? prev.bends : 0;
+          if (carry) {
+            const cross = (u, v) => u[0] * v[1] - u[1] * v[0],
+              dot = (u, v) => u[0] * v[0] + u[1] * v[1];
+            e.bends +=
+              (Math.abs(Math.atan2(cross(prev.vector, e.vector), dot(prev.vector, e.vector))) * 2) / Math.PI;
+          }
+          const dry = e.route.approach === 'dry';
+          if (dry || e.route.approach === 'vented') {
+            if (e.run > (dry ? 4 : 10) + 1e-6) add(e.id, 'Za długie podejście');
+            if (e.origin - e.to > (dry ? 100 : 300)) add(e.id, 'Za duża różnica wysokości podejścia');
+            if (dry && e.bends > 3.00001) add(e.id, 'Zmiany kierunku przekraczają łącznie 270°');
+            if (a.in.length > 1 || a.in.some((x) => x.vertical))
+              add(e.id, 'Dla przewodu zbiorczego ustaw wymagania projektu');
+          }
+        }
+        if (a.out.length === 1) {
+          b.du += a.du;
+          b.max = Math.max(b.max, a.max);
+          b.continuous += a.continuous;
+          b.min = Math.max(b.min, a.min, e.dn || 0);
+        }
+        if (!--b.left) queue.push(b);
+      }
+    }
+    for (const a of nodes.values()) if (a.left) add(id(a), 'Pętla lub przewód za pętlą');
+    return { edges, errors: [...errors], notes: [...notes], sources, outlets, points, lines, vertical };
+  }
+  return { analyse, parts, capacity, appliances, stacks };
+})();
+
+;
+
+// network-view.js
+const NetworkView = (() => {
+  const { value: v, flag, grid, box, sub, stat, hero, btn, actions, ref, table, csv } = Study;
+  function render(el) {
+    Study.mount(
+      el,
+      'route',
+      'Sieć kanalizacyjna',
+      'Od przyborów przez piony do odpływu. Sprawdź każdy odcinek na wszystkich kondygnacjach.',
+      ({ p, field, choice, save, draw }) => {
+        const settings = { frequency: '0,5', roughness: '0,011', ...p.sewer };
+        const roles = {
+          '': 'Wybierz rolę',
+          junction: 'Węzeł / pion',
+          outlet: 'Odpływ z budynku',
+          ...Object.fromEntries(
+            Object.entries(Network.appliances).map(([id, [label, du]]) => [
+              id,
+              label + ' · ' + v(du) + ' DU',
+            ]),
+          ),
+          custom: 'Własne obciążenie',
+        };
+        const head = (f, z) =>
+          '<h4>' + safe(z.id) + ' · ' + safe(Levels.name(f)) + (z.note ? ' · ' + safe(z.note) : '') + '</h4>';
+        const columns = [
+          'Odcinek',
+          'Od',
+          'Do',
+          'DN',
+          'Spadek / pion',
+          'Σ DU',
+          'Q [l/s]',
+          'Limit [l/s]',
+          'Stan',
+        ];
+        function main() {
+          const { points, lines, vertical } = Network.parts(p);
+          const fields = points
+            .map(
+              ({ f, z }) =>
+                '<div class="st-part">' +
+                head(f, z) +
+                choice(z, 'kaRole', 'Funkcja punktu', roles, 'role' + z.id) +
+                (z.kaRole === 'custom'
+                  ? grid(
+                      field(z, 'kaDu', 'Suma DU', '', 'du' + z.id),
+                      field(z, 'kaFlow', 'Dopływ stały', 'l/s', 'flow' + z.id),
+                      field(z, 'kaMin', 'Minimalne DN', '', 'min' + z.id),
+                    ) +
+                    sub('Dla wielu przyborów w jednym punkcie wpisz największą jednostkę osobno.') +
+                    field(z, 'kaMax', 'Największa DU', '', 'max' + z.id)
+                  : '') +
+                '</div>',
+            )
+            .join('');
+          return (
+            '<div class="st-cols"><div class="st-stack">' +
+            box(
+              'Dane sieci',
+              grid(
+                field(settings, 'frequency', 'Współczynnik K'),
+                field(settings, 'roughness', 'Manning n'),
+              ) +
+                sub(
+                  'Kontrola wstępna. Zweryfikuj wentylację i przepustowość z projektantem. Sprawdź współczynniki dla sposobu użytkowania i materiału rur. Trasy KA rysuj zgodnie z przepływem. Łącz je we wspólnych wierzchołkach. Na prostym odcinku trójnik wymaga punktu K leżącego na osi rury. Samo skrzyżowanie linii nie tworzy połączenia.',
+                ) +
+                actions(btn('profiles', 'Edytuj spadki'), btn('ends', 'Dodaj punkty na wolnych końcach')),
+            ) +
+            box(
+              'Punkty i odpływy',
+              fields || sub('Dodaj punkt kanalizacji na rzucie lub utwórz punkty na końcach tras.'),
+            ) +
+            '</div><div class="st-stack"><div id="netState" aria-live="polite"></div>' +
+            (vertical.length
+              ? box(
+                  'Piony',
+                  vertical
+                    .map(
+                      ({ top, bottom, link }, i) =>
+                        '<div class="st-part"><h4>' +
+                        safe(top.point.id) +
+                        ' ↓ ' +
+                        safe(bottom.point.id) +
+                        '</h4>' +
+                        grid(
+                          choice(
+                            link,
+                            'kaDN',
+                            'DN pionu',
+                            {
+                              '': 'Wybierz',
+                              ...Object.fromEntries(Object.keys(Network.stacks).map((d) => [d, 'DN ' + d])),
+                            },
+                            'stack' + i,
+                          ),
+                          choice(
+                            link,
+                            'kaVent',
+                            'Wentylacja główna',
+                            { '': 'Niepotwierdzona', standard: 'Wlot zwykły', swept: 'Wlot łagodny' },
+                            'vent' + i,
+                          ),
+                        ) +
+                        '</div>',
+                    )
+                    .join(''),
+                )
+              : '') +
+            box(
+              'Przewody poziome',
+              lines
+                .map(
+                  ({ f, z }) =>
+                    '<div class="st-part">' +
+                    head(f, z) +
+                    grid(
+                      field(z, 'kaDN', 'DN nominalne', '', 'dn' + z.id),
+                      field(z, 'kaBore', 'Średnica wewnętrzna', 'mm', 'bore' + z.id),
+                    ) +
+                    actions(btn('profile-' + z.id, 'Sprawdź profil ' + safe(z.id))) +
+                    '</div>',
+                )
+                .join('') || sub('Brak tras KA.'),
+            ) +
+            '</div></div><div id="netReport"></div>' +
+            box(
+              'Metoda i ograniczenia',
+              sub(
+                'Przepływ obliczeniowy to większa z wartości K × √ΣDU i największej DU, powiększona o dopływy stałe. Poziomy sprawdzamy przesiewowo wzorem Manninga dla połowy przekroju i spadku dna. Dla pionów z wentylacją główną stosujemy tabelę 11 Wavin. Kierunek pionu biegnie z wyższego piętra na niższe.',
+              ) +
+                sub(
+                  'Na podejściach kontrolujemy też długość, obniżenie i zmiany kierunku. Sprawdź rzeczywiste kształtki, wentylację, ciśnienia, cofkę i warunki miejscowe. Wynik wymaga weryfikacji projektanta. Brak obliczeń sieci tłocznych i deszczowych.',
+                ) +
+                ref(
+                  'https://mediahub.wavin.com/m/2956a083e4f814c3/original/-ENG-AS-Technical-manual.pdf#page=23',
+                  'Wavin AS+ · tabele 3–6 i 11',
+                ) +
+                ref(
+                  'https://www.epa.gov/sites/default/files/2015-07/documents/appendix-b-hydrology-calibration.pdf#page=5',
+                  'EPA · wzór Manninga',
+                ),
+            )
+          );
+        }
+        function rows(a) {
+          return a.edges.map((e) => [
+            e.id,
+            e.a.marker?.id || '·',
+            e.b.marker?.id || '·',
+            e.dn ?? '—',
+            e.vertical ? v(e.drop, 'cm') : v(e.slope, '%', 3),
+            v(e.du),
+            v(e.q, '', 3),
+            v(e.cap, '', 3),
+            e.issue ||
+              (!e.cap || !(e.q > 0)
+                ? 'Do sprawdzenia'
+                : e.q > e.cap + 1e-8
+                  ? 'Przeciążenie'
+                  : 'Q w zakresie'),
+          ]);
+        }
+        function refresh() {
+          const a = Network.analyse(p),
+            list = (items) =>
+              items.slice(0, 30).map(safe).join('<br>') + (items.length > 30 ? '<br>Pełna lista w CSV.' : '');
+          $('netState').innerHTML = box(
+            'Kontrola całego domu',
+            hero('Problemy do rozwiązania', String(a.errors.length)) +
+              stat('Przybory / odpływy', a.sources + ' / ' + a.outlets) +
+              stat('Trasy / piony', a.lines.length + ' / ' + a.vertical.length) +
+              (a.errors.length
+                ? flag(list(a.errors))
+                : !a.notes.length
+                  ? flag('Sieć ciągła. Sprawdzone przepływy mieszczą się w limitach.', true)
+                  : '') +
+              (a.notes.length ? flag(list(a.notes)) : '') +
+              actions(btn('netCsv', 'Pobierz raport CSV', true)),
+          );
+          $('netReport').innerHTML = a.edges.length
+            ? box(
+                'Obciążenia po połączeniu tras',
+                table(
+                  columns,
+                  rows(a).map((r) => r.map(safe)),
+                ) + sub('Wyniki są częściowe, dopóki w sieci występują błędy.'),
+              )
+            : '';
+        }
+        function click(k) {
+          if (k === 'profiles') return navigate('grades');
+          const a = Network.analyse(p);
+          if (k.startsWith('profile-')) {
+            const route = a.lines.find((r) => r.z.id === k.slice(8));
+            if (!route) return;
+            if (route.f !== p) FloorUI.change(Levels.index(route.f));
+            focusId = route.z.id;
+            navigate('grades');
+            return;
+          }
+          if (k === 'netCsv')
+            return csv('Kanalizacja', [
+              columns,
+              ...rows(a),
+              [],
+              ['Problemy'],
+              ...a.errors.map((t) => [t]),
+              ['Uwagi'],
+              ...a.notes.map((t) => [t]),
+            ]);
+          if (k === 'ends') {
+            const ends = new Set(
+              a.edges.flatMap((e) => [e.a, e.b]).filter((x) => !x.marker && (!x.in.length || !x.out.length)),
+            );
+            if (!ends.size) return notify('Wszystkie wolne końce mają już punkty.');
+            if (
+              !confirm('Dodać punkty kanalizacji na wszystkich wolnych końcach? Liczba punktów: ' + ends.size)
+            )
+              return;
+            for (const x of ends)
+              x.f.layers.h.push({
+                id: Levels.nextId(p, 'h', 'K'),
+                x: x.x,
+                y: x.y,
+                t: 'K',
+                note: '',
+                system: 'drain',
+                z: x.invert ?? 0,
+              });
+            save();
+            draw();
+          }
+        }
+        return {
+          main,
+          refresh,
+          click,
+          commit: () => {
+            p.sewer = settings;
           },
         };
       },
@@ -17253,7 +18276,9 @@ const Energy = (() => {
           dec(d.target, 3) +
           ' kW · moc pompy ' +
           dec(d.capacity, 3) +
-          ' kW. Sprawdź wartości roczne i SPF dla nowego modelu.',
+          ' kW.' +
+          (d.water ? ' CWU przy W55 · wymagane ' + dec(d.water.power, 3) + ' kW, dostępne ' + dec(d.hot, 3) + ' kW.' : '') +
+          ' Sprawdź wartości roczne i SPF dla nowego modelu.',
       );
     }
     if (p.loadSource === 'house') return House.pumpNote(current, p, note);
@@ -21233,6 +22258,7 @@ const names = {
   ozc: ['OZC', 'plot'],
   sizing: ['Dobór pompy', 'pump'],
   grades: ['Spadki KA', 'route'],
+  network: ['Sieć KA', 'route'],
   pump: ['Pompa i energia', 'pump'],
   flows: ['Bilans powietrza', 'r'],
   ducts: ['Kanały', 'route'],
@@ -21241,7 +22267,7 @@ const names = {
 };
 const byBranch = {
   e: ['plan', 'list', 'cab', 'tree', 'pv'],
-  h: ['plan', 'hydro', 'grades', 'heat', 'ozc', 'sizing', 'pump'],
+  h: ['plan', 'hydro', 'grades', 'network', 'heat', 'ozc', 'sizing', 'pump'],
   r: ['plan', 'flows', 'ducts'],
 };
 const targetSection = {
@@ -21256,6 +22282,7 @@ const targetSection = {
   ozc: 'energy',
   sizing: 'energy',
   grades: 'energy',
+  network: 'energy',
   flows: 'vent',
   ducts: 'vent',
   hybrid: 'hybrid',
@@ -21339,6 +22366,7 @@ function navigate(view) {
   } else if (chosen === 'electric') Elec.render(view);
   else if (view === 'ozc') Rooms.render($(chosen));
   else if (view === 'sizing') Sizing.render($(chosen));
+  else if (view === 'network') NetworkView.render($(chosen));
   else if (view === 'grades') DrainView.render($(chosen));
   else if (chosen === 'energy') Energy.render($(chosen), view);
   else if (chosen === 'vent') Vent.render($(chosen), view);

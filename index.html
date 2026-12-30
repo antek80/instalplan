@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6uL8ZfaNaSL0WscSdB9OmO1COGILmh2ALD5rYKK9nxI=' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3ehnsTN1r3Szoly4TS6L5XTW1i+F+WN04z8NTwrgu+8=' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <title>InstalPlan • Projekt domu</title>
 <meta name="description" content="InstalPlan, otwarty edytor instalacji domowych. Elektryka, hydraulika i rekuperacja na wspólnym planie.">
 <style>
@@ -8073,6 +8073,244 @@ body[data-storage='busy'] {
   }
 }
 
+
+/* study */
+#energy .st {
+  --en-accent: #00756b;
+  --en-wash: #e5f6f1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+#energy .st .en-heading {
+  margin-bottom: 0;
+}
+#energy .st .en-box {
+  height: auto;
+  min-width: 0;
+}
+.st-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.st-cols > * {
+  min-width: 0;
+}
+.st-stack {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
+#energy .st .en-field {
+  margin: 10px 0 0;
+}
+#energy .st .en-control input {
+  min-width: 0;
+}
+.st-flag {
+  border-radius: 8px;
+  line-height: 1.55;
+  background: #fff2e4;
+  color: #92401b;
+  font-size: 14px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.st-flag.good {
+  background: #e2f5ee;
+  color: #006658;
+}
+.st-good {
+  color: #006854;
+  font-weight: 700;
+}
+.st-bad {
+  color: #ac4024;
+}
+.st h4 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  color: #0b665a;
+}
+.st-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-radius: 10px;
+  background: #114b61;
+  color: white;
+  margin: 14px 0 8px;
+  padding: 18px;
+  font-size: 15px;
+}
+.st-hero strong {
+  font-size: clamp(22px, 2.1vw, 30px);
+  letter-spacing: -0.4px;
+}
+.st-part {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 10px 0;
+}
+.st-part b {
+  font-size: 14px;
+}
+.st-part b span {
+  color: #046758;
+  margin-left: 12px;
+}
+.st-actions,
+.st-between {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.st-actions {
+  margin-top: 12px;
+}
+.st-between {
+  justify-content: space-between;
+}
+.st .btn.sm {
+  min-height: 36px;
+  font-size: 13px;
+  white-space: normal;
+}
+.st [data-study^='drop'],
+.st [data-study^='remove'] {
+  color: #a84427;
+}
+.st-room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.st-room small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+  font-weight: 500;
+}
+.st-room[aria-pressed='true'],
+.st-room:hover {
+  background: #edf9f5;
+  border-color: #228576;
+}
+.st-scroll {
+  overflow: auto;
+  margin-top: 14px;
+}
+.st-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.st-scroll th {
+  color: #345665;
+  background: #edf4f6;
+  font-weight: 700;
+}
+.st-scroll th,
+.st-scroll td {
+  padding: 10px 9px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.st-scroll tr:last-child td {
+  border-bottom: 0;
+}
+.st-scroll tr:has(.st-good) {
+  background: #effaf6;
+}
+.st-chart {
+  width: 100%;
+  margin-top: 12px;
+  display: block;
+  background: #f4f8fa;
+  border-radius: 9px;
+  font: 600 14px system-ui;
+}
+.st-chart text:not([fill]) {
+  fill: #21445a;
+}
+@media (min-width: 1000px) {
+  #workspace #eNav[data-b='h'] button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 900px) {
+  .st-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  }
+}
+@media (max-width: 550px) {
+  #energy .st-grid > .en-field:has(select) {
+    grid-column: 1/-1;
+  }
+}
+@media print {
+  .st .btn,
+  .st-actions,
+  .st-editor,
+  #roomList {
+    display: none !important;
+  }
+  .st-cols {
+    display: block;
+  }
+  .st-scroll {
+    overflow: visible;
+  }
+  .st-scroll table {
+    font-size: 8pt;
+  }
+  .st-scroll th,
+  .st-scroll td {
+    padding: 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .st-hero {
+    break-inside: avoid;
+  }
+  #energy .st {
+    display: block;
+  }
+  #energy .st .en-box {
+    margin-bottom: 8px;
+    break-inside: auto;
+  }
+  .st-scroll tr {
+    break-inside: avoid;
+  }
+}
+
 </style></head>
 <body>
 <input type="file" id="planQuick" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" hidden>
@@ -8184,7 +8422,7 @@ body[data-storage='busy'] {
   </aside>
  </div>
  <div class="onlyprint printFoot flex between"><span id="printDesc">Rzut poglądowy • bez stałej skali wydruku • do weryfikacji przed wykonaniem</span><span id="pDate"></span></div>
- <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.1 · Wersja robocza do weryfikacji projektanta</span></div>
+ <div class="sep" id="footStatus"><button data-save-open class="storageLink" type="button"><span data-i="storage"></span><span id="saveState" role="status" data-save-state>Otwieranie…</span></button><span>InstalPlan 1.2 · Wersja robocza do weryfikacji projektanta</span></div>
 </main>
 <div role="status" id="alert" hidden></div>
 
@@ -8322,7 +8560,7 @@ body[data-storage='busy'] {
 </dialog>
 <dialog id="aboutInfo" aria-labelledby="aboutTitle">
  <div class="flex between"><h2 id="aboutTitle">O programie</h2><button class="x" data-close aria-label="Zamknij">×</button></div>
- <p><b>InstalPlan</b> • wersja 1.1. Projekty instalacji domowych na wspólnym rzucie.</p>
+ <p><b>InstalPlan</b> • wersja 1.2. Projekty instalacji domowych na wspólnym rzucie.</p>
  <p>Kliknij „Wgraj plan domu” na ekranie startowym lub nad otwartym rzutem. Następnie wybierz plik z dysku. Wybierz branże. Na rzucie możesz dodawać punkty i trasy, zmienić skalę, obejrzeć warstwy razem i wydrukować aktualny widok.</p>
  <p>W widoku łączonym rysujesz na aktywnej warstwie. Ukrycie branży zachowuje jej elementy. Na rzucie wybierz „Drukuj / PDF” i pobierz arkusz A3. Po kalibracji możesz wybrać stałą skalę. W wycenie jest osobny przycisk pobierania PDF A4. Dla druku z przeglądarki wyłącz jej nagłówki i stopki.</p>
  <p class="infoNote">Projekty i wyceny są zapisywane lokalnie. Wyczyszczenie danych przeglądarki może je usunąć. Kliknij „Zapisz plik”, aby pobrać własną kopię. Zawiera ona także dane klienta, jeśli je podano. Przechowuj ją w bezpiecznym miejscu. Z dokumentu PDF wczytasz jedną stronę na kondygnację. Użyj „Dodaj piętro”, aby dołączyć kolejny plan. Wyrównaj rzuty, wskazując na każdym ten sam narożnik. Wybierz punkt hydrauliczny i „Połącz z piętrem”, aby poprowadzić pion.</p>
@@ -9330,7 +9568,16 @@ const ProjectData = (() => {
         if (x.path) ok(array(x.path, 10000) && x.path.length >= 2 && x.path.every(xy));
         else ok(xy([x.x, x.y]));
         for (const [field, value] of Object.entries(x)) {
-          if (field !== 'path') ok(simple(value));
+          if (field === 'inverts') {
+            ok(
+              b === 'h' &&
+                x.t === 'KA' &&
+                x.path &&
+                array(value, 10000) &&
+                value.length === x.path.length &&
+                value.every((v) => isText(v, 32)),
+            );
+          } else if (field !== 'path') ok(simple(value));
           if (['cid', 'from', 'to'].includes(field)) ok(!value || isId(value));
         }
         if (x.z != null) ok(finite(x.z, -1000, 10000));
@@ -9401,6 +9648,56 @@ const ProjectData = (() => {
           ok(Object.values(point).every(simple));
         }
       }
+    }
+    if (p.ozc != null) {
+      const s = p.ozc;
+      ok(
+        obj(s) &&
+          simple(s.outside) &&
+          simple(s.recovery) &&
+          array(s.targets, 20) &&
+          s.targets.every(simple) &&
+          array(s.rooms, 300),
+      );
+      const ids = new Set();
+      for (const a of s.rooms) {
+        ok(obj(a) && isText(a.name, 100) && isText(a.id, 50) && /^[a-z0-9]+$/i.test(a.id) && !ids.has(a.id));
+        ids.add(a.id);
+        ok(Number.isInteger(a.level) && a.level >= 0 && a.level <= (p.floors?.length || 0));
+        ok(Object.entries(a).every(([k, v]) => k === 'parts' || simple(v)));
+        ok(
+          array(a.parts, 250) &&
+            a.parts.every(
+              (x) =>
+                obj(x) &&
+                Object.values(x).every(simple) &&
+                [
+                  'wall',
+                  'door',
+                  'window',
+                  'roof',
+                  'floor',
+                  'ground',
+                  'zone',
+                  'inside',
+                  'point',
+                  'bridge',
+                ].includes(x.kind),
+            ),
+        );
+      }
+    }
+    if (p.sizing != null) {
+      const d = p.sizing;
+      ok(
+        obj(d) &&
+          ['rooms', 'house', 'heat', 'direct'].includes(d.source) &&
+          Object.entries(d).every(([k, v]) => k === 'own' || simple(v)),
+      );
+      ok(
+        array(d.own, 100) &&
+          d.own.every((m) => obj(m) && isText(m.name, 100) && Object.values(m).every(simple)),
+      );
     }
     if (p.house != null) ok(obj(p.house) && Object.values(p.house).every(simple));
     if (p.level != null) ok(Number.isInteger(p.level) && finite(p.level, 0, 19));
@@ -10003,6 +10300,7 @@ function paint() {
           segment('white', 9) +
           segment(c, 5.4, '', dashed(t) ? 'stroke-dasharray="' + 14 * factor + ' ' + 9 * factor + '"' : '') +
           segment('transparent', 23) +
+          (t === 'KA' && item.inverts ? Drain.overlay(item, current.ratio, factor) : '') +
           '</g>';
         continue;
       }
@@ -10296,6 +10594,16 @@ function renderPanel() {
     };
     PointEdit.bind($('editItem'), item, b);
     FloorUI.bind(b, item);
+    if (b === 'h' && item.t === 'KA' && item.path) {
+      const grade = document.createElement('div');
+      grade.className = 'piping';
+      grade.innerHTML =
+        '<b>' +
+        safe(Drain.caption(item, current.ratio)) +
+        '</b><br><button type="button" id="checkGrade">Sprawdź spadek →</button>';
+      inspect.append(grade);
+      $('checkGrade').onclick = () => navigate('grades');
+    }
   } else {
     $('panelPin').onclick = () => prepare('marker');
     $('panelLine').onclick = () => prepare('line');
@@ -11174,6 +11482,7 @@ const EditPlan = (() => {
           return notify('Sąsiednie wierzchołki nie mogą się pokrywać.');
         remember();
         r.path = copy.path;
+        if (r.inverts) r.inverts.splice(target.i, 1);
         refresh();
         notify('Usunięto załamanie trasy ' + focusId);
       };
@@ -11254,6 +11563,7 @@ const EditPlan = (() => {
       if (!Geometry.reshape(copy, i, add, pt)) return notify('Wskaż miejsce poza sąsiednim wierzchołkiem.');
       remember();
       item.path = copy.path;
+      if (add && item.inverts) item.inverts.splice(i, 0, '');
     } else {
       const copy = structuredClone(list());
       if (
@@ -13767,7 +14077,12 @@ const Backup = (() => {
       validate(p);
       const payload = {
         format: 'INSTALPLAN',
-        version: p.floors?.length ? 2 : 1,
+        version:
+          p.ozc || p.sizing || [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
+            ? 3
+            : p.floors?.length
+              ? 2
+              : 1,
         floorImages: Object.fromEntries(
           await Promise.all(Object.entries(files).map(async ([key, file]) => [key, await blobData(file)])),
         ),
@@ -13806,19 +14121,20 @@ const Backup = (() => {
   }
   async function parse(text) {
     const payload = JSON.parse(text);
+    const v3 = payload?.format === 'INSTALPLAN' && payload?.version === 3;
     const multi = payload?.format === 'INSTALPLAN' && payload?.version === 2;
-    ok(multi || (['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1));
+    ok(v3 || multi || (['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1));
     const p = validate(payload.project);
-    ok(multi === !!p.floors?.length);
+    ok(v3 || multi === !!p.floors?.length);
     if (payload.underlay) p.file = await decodeImage(payload.underlay, p);
-    else if (!multi) ok(p.w === 1240 && p.h === 890);
-    if (multi) {
+    else if (!p.floors?.length) ok(p.w === 1240 && p.h === 890);
+    if (multi || v3) {
       p.floorFiles = {};
       ok(
         payload.floorImages && typeof payload.floorImages === 'object' && !Array.isArray(payload.floorImages),
       );
       for (const [key, uri] of Object.entries(payload.floorImages)) {
-        const frame = p.floors.find((f) => String(f.level) === key);
+        const frame = p.floors?.find((f) => String(f.level) === key);
         ok(frame);
         p.floorFiles[key] = await decodeImage(uri, frame);
       }
@@ -14632,7 +14948,8 @@ const House = (() => {
               : '') +
             (ready && validEmitter
               ? '<div class="en-actions">' +
-                act('sendHeat', 'Przenieś CO do pompy', 'en-main') +
+                act('autoSize', 'Dobierz pompę', 'en-main') +
+                act('sendHeat', 'Przenieś CO do pompy', 'en-quiet') +
                 (w.annual !== null && w.annual <= 1e7
                   ? act('sendBoth', 'Przenieś CO i CWU', 'en-quiet')
                   : '') +
@@ -14710,6 +15027,12 @@ const House = (() => {
     el.onclick = (e) => {
       const action = e.target.closest('button[data-en-do]')?.dataset.enDo;
       if (!action || p !== current) return;
+      if (action === 'autoSize') {
+        p.sizing = { ...(p.sizing || Design.pumpDefaults(p)), source: 'house', supply: s.supply };
+        persist();
+        navigate('sizing');
+        return;
+      }
       if (action === 'manual') {
         p.heatMode = 'manual';
         persist();
@@ -14727,6 +15050,1510 @@ const House = (() => {
   return { calculate, hotWater, render, transfer, pumpNote };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = House;
+
+;
+
+// design.js
+// Wartości w watach, metrach, godzinach i stopniach Celsjusza.
+// W modelu pomieszczeń każdą wspólną przegrodę wpisuje się po jednej stronie.
+const Design = (() => {
+  function num(v, min = -1e6, max = 1e6) {
+    const t = String(v ?? '')
+      .trim()
+      .replace(',', '.')
+      .replace('−', '-');
+    return /^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t) && Number(t) >= min && Number(t) <= max
+      ? Number(t)
+      : null;
+  }
+  const names = {
+    wall: 'Ściana netto',
+    window: 'Okno',
+    door: 'Drzwi',
+    roof: 'Dach / strop',
+    floor: 'Podłoga na zewnątrz',
+    ground: 'Grunt · U efektywne',
+    zone: 'Strefa nieogrzewana',
+    inside: 'Między pokojami',
+    bridge: 'Mostek liniowy',
+    point: 'Mostek punktowy',
+  };
+  function defaults(p) {
+    const h = p.house || {};
+    return {
+      outside: h.outside ?? p.heat?.outside ?? '',
+      recovery: h.vent === 'yes' ? (h.recovery ?? '') : h.vent === 'no' ? '0' : '',
+      targets: Levels.all(p).map((_, i) => h['area' + i] ?? ''),
+      rooms: [],
+    };
+  }
+  function balance(p, s = p.ozc || defaults(p), ambient = s.outside) {
+    const outside = num(ambient, -65, 7),
+      recovery = num(s.recovery, 0, 100),
+      errors = [];
+    const levels = Levels.all(p),
+      floors = levels.map((f, i) => ({
+        target: num(s.targets[i], 0, 50000),
+        area: 0,
+        name: Levels.name(f),
+        watts: 0,
+      }));
+    if (outside === null) errors.push('Uzupełnij temperaturę zewnętrzną (−65 do 7 °C).');
+    if (recovery === null && s.rooms.some((r) => r.vent !== 'natural'))
+      errors.push('Podaj odzysk 0–100%. Bez rekuperacji wpisz 0.');
+    if (!s.rooms.length) errors.push('Dodaj ogrzewane pomieszczenia.');
+    const rows = s.rooms.map((r, i) => {
+      const name = r.name.trim() || 'Pomieszczenie ' + (i + 1),
+        area = num(r.area, 0.01, 50000),
+        temp = num(r.temp, 8, 40),
+        flow = num(r.flow, 0, 100000),
+        leak = num(r.leak, 0, 50);
+      const h = String(r.height ?? '').trim()
+        ? num(r.height, 0.5, 20)
+        : levels[r.level]
+          ? Levels.height(levels[r.level])
+          : null;
+      const boost = num(r.boost, 0, 500);
+      const natural = r.vent === 'natural',
+        fromTest = r.infiltration === 'n50';
+      const n50 = num(r.n50, 0, 100),
+        shield = num(r.shield, 0, 1),
+        heightFactor = num(r.eps, 0.01, 10);
+      const rate = fromTest
+        ? [n50, shield, heightFactor].every(Number.isFinite)
+          ? 2 * n50 * shield * heightFactor
+          : null
+        : leak;
+      const valid = [area, temp, flow, rate, h, boost].every(Number.isFinite) && !!floors[r.level];
+      if (!valid)
+        errors.push(
+          name + ' · sprawdź powierzchnię, wysokość, temperaturę, wentylację, infiltrację i dogrzewanie.',
+        );
+      if (floors[r.level]) floors[r.level].area += area || 0;
+      const volume = area * h;
+      const effective =
+        valid && (natural || recovery !== null)
+          ? natural
+            ? Math.max(flow, rate * volume)
+            : flow * (1 - recovery / 100) + rate * volume
+          : null;
+      const air = effective !== null && outside !== null ? 0.34 * effective * (temp - outside) : null;
+      return {
+        id: r.id,
+        level: r.level,
+        name,
+        area,
+        volume,
+        temp,
+        air,
+        effective,
+        rate,
+        extra: area * boost,
+        fabric: 0,
+        bridge: 0,
+        internal: 0,
+        parts: [],
+        valid,
+      };
+    });
+    const map = new Map(rows.map((r) => [r.id, r]));
+    let exterior = 0;
+    const shared = new Set(),
+      covered = new Set();
+    for (const [i, r] of s.rooms.entries()) {
+      const a = rows[i];
+      for (const [j, part] of r.parts.entries()) {
+        const k = part.kind,
+          q = k === 'point' ? 1 : num(part.size, 0.0001, 1e6);
+        const bridge = k === 'bridge' || k === 'point',
+          u = num(part.u, bridge ? -10 : 0.0001, 100);
+        const peer = k === 'inside' ? map.get(part.peer) : null;
+        const to = k === 'zone' ? num(part.to, -65, 40) : k === 'inside' ? peer?.temp : outside;
+        if (!Object.hasOwn(names, k) || ![q, u, to, a.temp].every(Number.isFinite) || peer === a) {
+          errors.push(a.name + ' · sprawdź pozycję ' + (j + 1) + ' (' + (names[k] || 'przegroda') + ').');
+          a.valid = false;
+          continue;
+        }
+        const watts = q * u * (a.temp - to);
+        if (!bridge) covered.add(a.id);
+        if (peer) {
+          covered.add(peer.id);
+          const id = [a.id, peer.id].sort().join('/');
+          if (shared.has(id + '/' + peer.id))
+            errors.push(
+              'Wspólna przegroda między ' +
+                a.name +
+                ' i ' +
+                peer.name +
+                ' jest wpisana po obu stronach. Wpisz wszystkie jej części w jednym pokoju.',
+            );
+          shared.add(id + '/' + a.id);
+        }
+        a.parts.push({ j, watts });
+        if (peer) {
+          a.internal += watts;
+          peer.internal -= watts;
+        } else if (bridge) a.bridge += watts;
+        else {
+          a.fabric += watts;
+          exterior++;
+        }
+      }
+    }
+    for (const a of rows) {
+      if (!covered.has(a.id))
+        errors.push(a.name + ' · dodaj przegrodę lub powiąż pokój z przegrodą wspólną.');
+      const net = a.fabric + a.internal + a.bridge + a.air + a.extra;
+      a.watts = a.valid && a.air !== null ? Math.max(0, net) : null;
+      if (floors[a.level]) floors[a.level].watts += a.watts || 0;
+      if (a.valid && a.fabric + a.bridge < -1e-6 && outside === num(s.outside))
+        errors.push(a.name + ' · ujemne straty zewnętrzne. Sprawdź mostki i temperatury.');
+    }
+    for (const f of floors)
+      if (f.target === null || Math.abs(f.area - f.target) > 0.005)
+        errors.push(
+          f.name + ' · powierzchnia pomieszczeń musi pokrywać się z ogrzewaną powierzchnią piętra.',
+        );
+    if (rows.length && !exterior) errors.push('Uzupełnij przegrody zewnętrzne.');
+    const sum = (k) => rows.reduce((v, r) => v + r[k], 0);
+    const total = sum('fabric') + sum('bridge') + sum('air') + sum('extra');
+    if (rows.length && !(sum('air') > 0)) errors.push('Sprawdź wymianę powietrza w budynku.');
+    if (total <= 0 && rows.length) errors.push('Sprawdź sumę strat budynku.');
+    return {
+      rows,
+      floors,
+      errors,
+      outside,
+      area: sum('area'),
+      volume: sum('volume'),
+      fabric: sum('fabric'),
+      bridge: sum('bridge'),
+      air: sum('air'),
+      extra: sum('extra'),
+      kw: errors.length ? null : total / 1000,
+    };
+  }
+
+  // Panasonic Aquarea 2022–2023. Tamb, HC35, COP35, HC55, COP55.
+  // https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf
+  const catalog = {
+    'WH-MDC05J3E5': [
+      [-20, 4.16, 2.05, 3.43, 1.3],
+      [-15, 5, 2.3, 3.7, 1.51],
+      [-7, 5, 2.78, 5, 1.85],
+      [2, 5, 3.57, 5, 2.27],
+      [7, 5, 5.05, 5, 3.01],
+    ],
+    'WH-MDC07J3E5': [
+      [-20, 4.66, 1.98, 4.23, 1.35],
+      [-15, 5.6, 2.33, 5, 1.51],
+      [-7, 6.8, 2.81, 6.3, 1.86],
+      [2, 7, 3.4, 6.3, 2.16],
+      [7, 7, 4.76, 7, 2.82],
+    ],
+    'WH-MDC09J3E5': [
+      [-20, 6.43, 1.79, 4.83, 1.33],
+      [-15, 7.6, 2.23, 5.6, 1.47],
+      [-7, 7.5, 2.63, 7, 1.8],
+      [2, 7.45, 3.13, 7, 2.12],
+      [7, 9, 4.48, 8.95, 2.78],
+    ],
+    'WH-MXC09J3E5': [
+      [-20, 9, 2.28, 7.9, 1.42],
+      [-15, 9, 2.64, 9, 1.86],
+      [-7, 9, 3.08, 9, 2.12],
+      [2, 9, 3.81, 9, 2.54],
+      [7, 9, 5.08, 9, 3.08],
+    ],
+    'WH-MXC12J6E5': [
+      [-20, 12, 2.07, 10, 1.54],
+      [-15, 12, 2.48, 10.5, 1.75],
+      [-7, 12, 2.82, 12, 2],
+      [2, 12, 3.53, 12, 2.42],
+      [7, 12, 4.8, 12, 3.05],
+    ],
+    'WH-MXC09J3E8': [
+      [-20, 9, 2.28, 7.9, 1.42],
+      [-15, 9, 2.64, 9, 1.86],
+      [-7, 9, 3.08, 9, 2.12],
+      [2, 9, 3.81, 9, 2.54],
+      [7, 9, 5.08, 9, 3.08],
+    ],
+    'WH-MXC12J9E8': [
+      [-20, 12, 2.07, 9.2, 1.59],
+      [-15, 12, 2.48, 11.1, 1.75],
+      [-7, 12, 2.82, 12, 2],
+      [2, 12, 3.53, 12, 2.42],
+      [7, 12, 4.8, 12, 3.05],
+    ],
+    'WH-MXC16J9E8': [
+      [-20, 16, 1.9, 14, 1.36],
+      [-15, 16, 2.32, 16, 1.6],
+      [-7, 16, 2.39, 16, 1.71],
+      [2, 16, 3.1, 16, 2.07],
+      [7, 16, 4.52, 16, 2.86],
+    ],
+  };
+  function point(data, t, w) {
+    if (!Number.isFinite(t) || !['35', '55'].includes(w)) return null;
+    const k = w === '35' ? 1 : 3;
+    const a = data.findLast((row) => row[0] <= t),
+      b = data.find((row) => row[0] >= t);
+    if (!a || !b) return null;
+    const mix = (i) => (a === b ? a[i] : a[i] + ((b[i] - a[i]) * (t - a[0])) / (b[0] - a[0]));
+    return { capacity: mix(k), cop: mix(k + 1), interpolated: a !== b };
+  }
+  const pumpDefaults = (p) => ({
+    source: p.ozc?.rooms?.length ? 'rooms' : p.house ? 'house' : p.heat ? 'heat' : 'direct',
+    supply: p.house?.supply || p.energy?.pump?.supply || '35',
+    phase: 'any',
+    reserve: '0',
+    extra: '0',
+    own: [],
+  });
+  function demand(p, s, t) {
+    if (s.source === 'direct') return { outside: num(s.temp, -65, 7), kw: num(s.power, 0.001, 1000) };
+    if (s.source === 'rooms') return balance(p, p.ozc, t);
+    const h = s.source === 'house' ? House.calculate(p).result : Heat.calc(p.heat || {});
+    return {
+      outside: t ?? h.outside,
+      kw: !h.transfer ? null : t === undefined ? h.kw : (h.h * (h.inside - t)) / 1000,
+    };
+  }
+  function ranking(p, s = p.sizing || pumpDefaults(p)) {
+    const { outside, kw } = demand(p, s),
+      extra = num(s.extra, 0, 100),
+      reserve = num(s.reserve, 0, 100);
+    const ready =
+      [outside, kw, extra, reserve].every(Number.isFinite) &&
+      kw > 0 &&
+      kw <= 1000 &&
+      ['35', '55'].includes(s.supply) &&
+      ['1', '3', 'any'].includes(s.phase);
+    const target = ready ? kw * (1 + reserve / 100) + extra : null;
+    const rows = Object.entries(catalog)
+      .map(([name, data]) => ({ name: 'Panasonic ' + name, phase: name.endsWith('8') ? '3' : '1', data }))
+      .concat(s.own.map((m, i) => ({ name: m.name.trim(), phase: m.phase, own: i, m })));
+    for (const r of rows) {
+      const m = r.m;
+      if (
+        m &&
+        (!r.name ||
+          num(m.temp, -65, 7) === null ||
+          num(m.output, 0.001, 1000) === null ||
+          num(m.cop, 0.01, 30) === null ||
+          !['1', '3'].includes(m.phase) ||
+          !['35', '55'].includes(m.supply))
+      )
+        r.reason = 'Uzupełnij kartę';
+      else if (s.phase !== 'any' && s.phase !== r.phase) r.reason = 'Inne zasilanie';
+      else if (!ready) r.reason = 'Brak bilansu';
+      else if (m && (num(m.temp) !== outside || s.supply !== m.supply)) r.reason = 'Inny punkt pracy';
+      else {
+        const q = m ? { capacity: num(m.output), cop: num(m.cop) } : point(r.data, outside, s.supply);
+        if (!q) r.reason = 'Poza tabelą';
+        else {
+          Object.assign(r, q);
+          r.delta = r.capacity - target;
+          if (r.delta < -1e-9) r.reason = 'Za mała moc';
+        }
+      }
+    }
+    rows.sort(
+      (a, b) =>
+        Number(!!a.reason) - Number(!!b.reason) ||
+        (a.capacity ?? Infinity) - (b.capacity ?? Infinity) ||
+        (b.cop ?? 0) - (a.cop ?? 0),
+    );
+    const winner = rows.find((r) => !r.reason);
+    return { outside, kw, target, rows, winner };
+  }
+  function selected(p, s = p.sizing) {
+    if (!s) return null;
+    const { winner: r, outside, kw, target } = ranking(p, s);
+    if (!r) return null;
+    const loads = {},
+      points = {};
+    for (const t of [-7, 2, 7]) {
+      const fixedZone =
+        s.source === 'rooms' && p.ozc.rooms.some((room) => room.parts.some((a) => a.kind === 'zone'));
+      const load = fixedZone && t !== outside ? null : demand(p, s, t).kw;
+      if ((s.source !== 'direct' || t === outside) && load != null && load >= 0 && load <= 1000)
+        loads[t] = String(Math.round(load * 1000) / 1000);
+      for (const w of ['35', '55']) {
+        const q = r.data ? point(r.data, t, w) : w === s.supply && t === outside ? r : null;
+        if (q) points[t + '_' + w] = { output: String(q.capacity), cop: String(q.cop) };
+      }
+    }
+    const design = {
+      name: r.name,
+      source: s.source,
+      outside,
+      supply: s.supply,
+      kw,
+      target,
+      capacity: r.capacity,
+      cop: r.cop,
+      phase: r.phase,
+      loads,
+      points,
+    };
+    return {
+      design,
+      pump: {
+        preview: r.name,
+        picked: r.name,
+        loads,
+        points,
+        air: r.data
+          ? loads['-7']
+            ? '-7'
+            : Object.keys(loads)[0] || '-7'
+          : [-7, 2, 7].includes(outside)
+            ? String(outside)
+            : '',
+        supply: s.supply,
+        loadSource: 'design',
+        selection: JSON.stringify(design),
+      },
+    };
+  }
+  function stale(p, pump) {
+    if (pump.loadSource !== 'design') return false;
+    const currentMatch = selected(p);
+    return (
+      !currentMatch ||
+      JSON.stringify(currentMatch.design) !== pump.selection ||
+      pump.supply !== p.sizing?.supply
+    );
+  }
+  return { num, names, defaults, balance, point, catalog, pumpDefaults, demand, ranking, selected, stale };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Design;
+
+;
+
+// drain.js
+// Rzędne dna w cm względem posadzki. Różnica w cm / długość w m daje procent.
+const Drain = (() => {
+  const thresholds = { dry: 1, vented: 0.5 };
+  const minimum = (r) =>
+    Object.hasOwn(thresholds, r.approach) ? thresholds[r.approach] : Design.num(r.minGrade, 0.001, 100);
+  function check(route, ratio) {
+    const min = minimum(route),
+      max = String(route.maxGrade ?? '').trim() ? Design.num(route.maxGrade, 0.001, 100) : Infinity;
+    const bad = (message) => ({ message, segments: [], ready: false, ok: false, min, max });
+    if (!Number.isFinite(ratio) || ratio <= 0) return bad('Ustaw skalę rzutu');
+    const d = [0];
+    for (let i = 1; i < route.path.length; i++) {
+      const [a, b] = [route.path[i - 1], route.path[i]],
+        len = Math.hypot(a[0] - b[0], a[1] - b[1]) * ratio;
+      if (!len) return bad('Odcinek bez długości');
+      d.push(d[i - 1] + len);
+    }
+    const length = d.at(-1),
+      start = Design.num(route.inverts?.[0], -1000, 10000);
+    const basic = { length, d, start, limit: min !== null && start !== null ? start - length * min : null };
+    const fail = (msg) => ({ ...bad(msg), ...basic });
+    const z = route.path.map((_, i) => Design.num(route.inverts?.[i], -1000, 10000));
+    if (start === null || z.at(-1) === null) return fail('Podaj rzędne obu końców');
+    let last = 0,
+      assumed = 0;
+    for (let i = 1; i < z.length; i++) {
+      if (z[i] === null) {
+        if (String(route.inverts[i] ?? '').trim()) return fail('Błędna rzędna w punkcie ' + (i + 1));
+        assumed++;
+        continue;
+      }
+      for (let j = last + 1; j < i; j++)
+        z[j] = z[last] + ((z[i] - z[last]) * (d[j] - d[last])) / (d[i] - d[last]);
+      last = i;
+    }
+    const valid = min !== null && max !== null && min <= max;
+    const segments = z.slice(1).map((end, j) => {
+      const length = d[j + 1] - d[j],
+        drop = z[j] - end,
+        slope = drop / length;
+      const issue =
+        slope < 0
+          ? 'Przeciwspadek'
+          : slope === 0
+            ? 'Bez spadku'
+            : !valid
+              ? 'Brak kryterium'
+              : slope < min - 1e-8
+                ? 'Za mały'
+                : slope > max + 1e-8
+                  ? 'Za duży'
+                  : '';
+      return { length, drop, slope, issue };
+    });
+    const faults = segments.filter((x) => x.issue).length,
+      drop = start - z.at(-1);
+    const message = !valid
+      ? 'Sprawdź wymagany zakres'
+      : faults
+        ? segments.find((x) => x.issue).issue + ' · odcinki z błędem: ' + faults
+        : assumed
+          ? 'Zgodny przy interpolacji'
+          : 'W zakresie';
+    return {
+      ...basic,
+      z,
+      assumed,
+      drop,
+      slope: drop / length,
+      segments,
+      ready: valid,
+      min,
+      max,
+      message,
+      ok: valid && !faults,
+    };
+  }
+  function overlay(route, ratio, factor) {
+    const a = check(route, ratio);
+    if (!a.z) return '';
+    return (
+      '<g pointer-events="none">' +
+      a.segments
+        .map((seg, i) => {
+          const [x, y] = route.path[i],
+            [u, v] = route.path[i + 1],
+            angle = (Math.atan2(v - y, u - x) * 180) / Math.PI;
+          const warn = seg.issue && seg.issue !== 'Brak kryterium';
+          return (
+            (warn
+              ? '<path d="M' +
+                x +
+                ' ' +
+                y +
+                ' L' +
+                u +
+                ' ' +
+                v +
+                '" stroke="#c03a21" stroke-width="' +
+                factor * 6 +
+                '"/>'
+              : '') +
+            '<path transform="translate(' +
+            (x + u) / 2 +
+            ' ' +
+            (y + v) / 2 +
+            ') rotate(' +
+            angle +
+            ') scale(' +
+            factor +
+            ')" d="M-10 -10 L9 0 -10 10 Z" stroke="white" stroke-width="1.5" fill="' +
+            (warn ? '#c03a21' : '#6942a1') +
+            '"/>'
+          );
+        })
+        .join('') +
+      '</g>'
+    );
+  }
+  function caption(r, ratio) {
+    const c = check(r, ratio);
+    return (c.z ? 'i śr. ' + dec(c.slope, 3) + '% · ' : '') + c.message;
+  }
+  return { check, overlay, caption, minimum };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Drain;
+
+;
+
+// study.js
+// Wspólne kontrolki zakładek obliczeń. Ponowne rysowanie wyników nie przerywa edycji.
+const Study = (() => {
+  const value = (n, unit = '', digits = 2) =>
+    Number.isFinite(n) ? dec(n, digits) + (unit ? ' ' + unit : '') : '—';
+  const flag = (text, ok = false) => '<div class="st-flag ' + (ok ? 'good' : '') + '">' + text + '</div>';
+  const grid = (...fields) => '<div class="st-grid">' + fields.join('') + '</div>';
+  const box = (title, body, more = '') =>
+    '<section class="en-box ' + more + '"><h3>' + title + '</h3>' + body + '</section>';
+  const sub = (t) => '<p class="en-sub">' + t + '</p>';
+  const stat = (label, v) => '<div class="en-line"><span>' + label + '</span><b>' + v + '</b></div>';
+  const hero = (label, v) =>
+    '<div class="st-hero"><span>' + label + '</span><strong>' + v + '</strong></div>';
+  const btn = (key, text, primary = false) =>
+    '<button type="button" class="btn sm ' +
+    (primary ? 'green' : 'light') +
+    '" data-study="' +
+    key +
+    '">' +
+    text +
+    '</button>';
+  const actions = (...a) => '<div class="st-actions">' + a.join('') + '</div>';
+  const ref = (url, title) =>
+    '<a class="en-link" href="' + url + '" rel="noopener noreferrer" target="_blank">' + title + ' ↗</a>';
+  const table = (labels, rows) =>
+    '<div class="st-scroll"><table><thead><tr>' +
+    labels.map((x) => '<th>' + x + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows.map((r) => '<tr>' + r.map((x) => '<td>' + x + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+  const csv = (name, rows) => {
+    const cell = (v) => {
+      let s = typeof v === 'number' ? String(Math.round(v * 1e6) / 1e6).replace('.', ',') : String(v ?? '');
+      if (typeof v !== 'number' && /^\s*[=+@-]/.test(s)) s = "'" + s;
+      return '"' + s.replaceAll('"', '""') + '"';
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(
+      new Blob(['\ufeff' + rows.map((r) => r.map(cell).join(';')).join('\r\n')], {
+        type: 'text/csv;charset=utf-8',
+      }),
+    );
+    a.download = name + '.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  function mount(el, icon, title, desc, build) {
+    const p = current;
+    let fields = [];
+    const attr = (o, k, id, select = false, text = false) => {
+      const i = fields.push({ o, k, select, text }) - 1;
+      return ' data-ix="' + i + '" data-field="' + id + '"';
+    };
+    const field = (o, k, label, unit = '', id = k, text = false) =>
+      '<label class="en-field"><span>' +
+      label +
+      '</span><span class="en-control"><input type="text" autocomplete="off" maxlength="' +
+      (text ? 72 : 13) +
+      '" inputmode="' +
+      (text || unit === '°C' || unit === 'cm' || k === 'u' ? 'text' : 'decimal') +
+      '"' +
+      attr(o, k, id, false, text) +
+      ' value="' +
+      safe(o[k]) +
+      '"><span>' +
+      unit +
+      '</span></span></label>';
+    const choice = (o, k, label, options, id = k) =>
+      '<label class="en-field"><span>' +
+      label +
+      '</span><select' +
+      attr(o, k, id, true) +
+      '>' +
+      Object.entries(options)
+        .map(
+          ([v, t]) =>
+            '<option value="' +
+            safe(v) +
+            '"' +
+            (String(o[k]) === v ? ' selected' : '') +
+            '>' +
+            safe(t) +
+            '</option>',
+        )
+        .join('') +
+      '</select></label>';
+    const ctl = build({ p, el, field, choice, draw, save });
+    function save() {
+      ctl.commit();
+      persist();
+    }
+    function draw() {
+      fields = [];
+      el.innerHTML =
+        '<div class="en-shell st"><div class="en-heading"><div class="en-symbol">' +
+        ico(icon) +
+        '</div><div><h2>' +
+        title +
+        '</h2><p>' +
+        desc +
+        '</p></div></div>' +
+        ctl.main() +
+        '</div>';
+      ctl.refresh();
+    }
+    function input(e) {
+      if (current !== p || !e.target.matches('[data-ix]')) return;
+      const f = fields[e.target.dataset.ix];
+      if (!f || f.select !== (e.type === 'change')) return;
+      const v = e.target.value;
+      f.o[f.k] = v;
+      if (!f.select && !f.text)
+        e.target.setAttribute('aria-invalid', String(!!v.trim() && Design.num(v) === null));
+      ctl.changed?.(f.o, f.k, v, e.target);
+      save();
+      if (f.select) draw();
+      else ctl.refresh();
+    }
+    el.oninput = el.onchange = input;
+    el.onclick = (e) => {
+      const action = e.target.closest('[data-study]')?.dataset.study;
+      if (!action || p !== current) return;
+      ctl.click(action);
+    };
+    draw();
+  }
+  return { mount, value, flag, grid, box, sub, stat, hero, btn, actions, ref, table, csv };
+})();
+
+;
+
+// rooms.js
+const Rooms = (() => {
+  const { value: v, flag, grid, box, sub, stat, hero, btn, actions, ref, table, csv } = Study;
+  function render(el) {
+    Study.mount(
+      el,
+      'plot',
+      'OZC pomieszczeń',
+      'Wprowadź przegrody i przepływy dla każdego pomieszczenia. Wyniki w watach i kilowatach.',
+      ({ p, field: f, choice, draw, save }) => {
+        const levels = Levels.all(p),
+          s = p.ozc || Design.defaults(p),
+          rooms = s.rooms;
+        let index = 0;
+        for (let i = s.targets.length; i < levels.length; i++) s.targets.push(p.house?.['area' + i] ?? '');
+        const floorNames = Object.fromEntries(levels.map((l, i) => [i, Levels.name(l)]));
+
+        const baseU = (k) =>
+          ({
+            wall: House.calculate(p).wallU,
+            window: p.house?.windowsU,
+            door: p.house?.doorU,
+            roof: p.house?.roofU,
+          })[k];
+        function roomForm(r) {
+          if (!r)
+            return (
+              sub(
+                'Zacznij od pierwszego ogrzewanego pomieszczenia. Wartości U z formularza domu zostaną skopiowane przy dodaniu przegrody.',
+              ) + actions(btn('add', '+ Dodaj pomieszczenie', true))
+            );
+          const peers = {
+            '': 'Wybierz pokój',
+            ...Object.fromEntries(
+              rooms.filter((x) => x !== r).map((x) => [x.id, x.name + ' · ' + floorNames[x.level]]),
+            ),
+          };
+          const parts = r.parts
+            .map((a, i) => {
+              const k = a.kind;
+              return (
+                '<div class="st-part"><div class="st-between"><b>Pozycja ' +
+                (i + 1) +
+                ' <span id="part' +
+                i +
+                '"></span></b>' +
+                btn('remove-' + i, 'Usuń') +
+                '</div>' +
+                grid(
+                  choice(a, 'kind', 'Rodzaj', Design.names, 'kind' + i),
+                  k === 'point'
+                    ? ''
+                    : f(
+                        a,
+                        'size',
+                        k === 'bridge' ? 'Długość' : 'Pole netto',
+                        k === 'bridge' ? 'm' : 'm²',
+                        'size' + i,
+                      ),
+                  f(
+                    a,
+                    'u',
+                    k === 'point' ? 'χ' : k === 'bridge' ? 'ψ' : k === 'ground' ? 'U efektywne' : 'U',
+                    k === 'point' ? 'W/K' : k === 'bridge' ? 'W/(m·K)' : 'W/(m²·K)',
+                    'u' + i,
+                  ),
+                  k === 'zone'
+                    ? f(a, 'to', 'Temperatura strefy', '°C', 'to' + i)
+                    : k === 'inside'
+                      ? choice(a, 'peer', 'Drugi pokój', peers, 'peer' + i)
+                      : '',
+                ) +
+                '</div>'
+              );
+            })
+            .join('');
+          return (
+            '<div class="st-between"><b>Pomieszczenie ' +
+            (index + 1) +
+            ' z ' +
+            rooms.length +
+            '</b>' +
+            actions(btn('clone', 'Powiel'), btn('drop', 'Usuń pokój')) +
+            '</div>' +
+            grid(
+              f(r, 'name', 'Nazwa', '', 'roomName', true),
+              choice(r, 'level', 'Kondygnacja', floorNames),
+              f(r, 'temp', 'Temperatura', '°C'),
+            ) +
+            grid(
+              f(r, 'area', 'Powierzchnia', 'm²'),
+              f(r, 'height', 'Wysokość · domyślnie ' + v(Levels.height(levels[r.level]), 'm'), 'm'),
+              f(r, 'boost', 'Dogrzewanie po przerwie', 'W/m²'),
+            ) +
+            grid(
+              choice(r, 'vent', 'Wentylacja', { mechanical: 'Mechaniczna', natural: 'Naturalna' }),
+              choice(r, 'infiltration', 'Infiltracja', {
+                direct: 'Krotność w projekcie',
+                n50: 'Z próby szczelności n50',
+              }),
+            ) +
+            grid(
+              f(
+                r,
+                'flow',
+                r.vent === 'natural' ? 'Wymagana wymiana minimalna' : 'Powietrze zewnętrzne przed odzyskiem',
+                'm³/h',
+              ),
+              r.infiltration === 'n50'
+                ? f(r, 'n50', 'Szczelność n50', '1/h') +
+                    grid(f(r, 'shield', 'Osłonięcie e', ''), f(r, 'eps', 'Wsp. wysokości ε', ''))
+                : f(r, 'leak', 'Infiltracja', '1/h'),
+            ) +
+            (r.infiltration === 'n50'
+              ? sub(
+                  'Metoda z materiałów PWr (2006). Infiltracja = 2 × n50 × e × ε. Podaj współczynniki z projektu.',
+                )
+              : '') +
+            sub(
+              (r.vent === 'natural'
+                ? 'Dla wentylacji naturalnej liczymy większy z dwóch strumieni, minimalnego i infiltracji. Odzysk nie działa.'
+                : 'Odzysk dotyczy tylko wentylacji mechanicznej. Wpisz infiltrację nieuwzględnioną w pozostałych danych.') +
+                ' Przy ciągłym ogrzewaniu dogrzewanie wynosi 0 W/m².',
+            ) +
+            '<h4>Przegrody i mostki</h4>' +
+            sub(
+              'Od ścian odejmij okna i drzwi. Wspólną ścianę lub strop między pokojami wpisz tylko raz. Dla gruntu podaj U efektywne po korektach do zewnętrznej różnicy temperatur.',
+            ) +
+            parts +
+            actions(
+              btn('part', '+ Przegroda', true),
+              btn('bridge', '+ Mostek'),
+              btn('add', '+ Pomieszczenie'),
+            )
+          );
+        }
+        function main() {
+          return (
+            '<div class="st-cols"><div class="st-stack">' +
+            box(
+              'Warunki projektowe',
+              grid(
+                f(s, 'outside', 'Temperatura zewnętrzna', '°C'),
+                f(s, 'recovery', 'Odzysk zimą · 0 bez odzysku', '%'),
+              ) +
+                sub(
+                  'Sprawdź ogrzewany metraż każdego piętra. Dla nieogrzewanego wpisz 0. Dane początkowe pochodzą z zakładki „Straty ciepła”.',
+                ) +
+                grid(...levels.map((l, i) => f(s.targets, i, safe(Levels.name(l)), 'm²', 'target' + i))),
+            ) +
+            box('Dane pokoju', roomForm(rooms[index]), 'st-editor') +
+            '</div><div class="st-stack"><div id="roomTotal" aria-live="polite"></div><div id="roomList"></div></div></div>' +
+            '<div id="roomReport"></div>' +
+            box(
+              'Zakres obliczeń',
+              sub(
+                'Bilans stacjonarny. Przenikanie liczymy jako Σ(A × U × ΔT), mostki jako Σ(ψ × L × ΔT) + Σ(χ × ΔT). Wentylacja mechaniczna to 0,34 × [V̇ × (1 − η) + n × kubatura] × ΔT. Odzysk dotyczy powietrza zewnętrznego, przepływy między pokojami nie są wyznaczane. Dogrzewanie liczymy jednocześnie we wszystkich pokojach. Przegrody wspólne bilansujemy po obu stronach. Ujemną moc odbiornika ograniczamy do zera.',
+              ) +
+                sub(
+                  'Do weryfikacji projektanta pozostają warunki klimatyczne, efektywne straty do gruntu, mostki, strumienie powietrza i dogrzewanie. Kalkulator nie poświadcza zgodności z PN-EN 12831-1 ani jej załącznikiem krajowym.',
+                ) +
+                ref('https://sklep.pkn.pl/pn-en-12831-1-2017-08e.html', 'PKN · zakres normy') +
+                ' · ' +
+                ref(
+                  'https://wis.pwr.edu.pl/d/TGBUXFA1dbQ1kAERqX08TEEYEUXJuCx8NBzFDHUQDAz0GFUB4SBs_RQpZEHpSVwFPFh5Rcm4dAUBFZxFuDxNYd1IDTzY/cw_2_straty_ciepla_9.pdf',
+                  'PWr · składowe strat (wydanie 2006)',
+                ),
+            )
+          );
+        }
+        const columns = [
+          'Pomieszczenie',
+          'Piętro',
+          'm²',
+          'm³',
+          '°C',
+          'Przenikanie W',
+          'Mostki W',
+          'Wymiana wewn. W',
+          'Powietrze W',
+          'Dogrzewanie W',
+          'Odbiornik W',
+        ];
+        function record(a) {
+          return [
+            a.name,
+            floorNames[a.level],
+            a.area,
+            a.volume,
+            a.temp,
+            a.fabric,
+            a.bridge,
+            a.internal,
+            a.air,
+            a.extra,
+            a.watts,
+          ];
+        }
+        function refresh() {
+          const b = Design.balance(p, s),
+            ok = b.kw !== null;
+          $('roomTotal').innerHTML = box(
+            'Obciążenie cieplne',
+            hero('CO przy ' + v(b.outside, '°C'), v(b.kw, 'kW', 3)) +
+              b.floors
+                .map((a) =>
+                  stat(
+                    safe(a.name),
+                    v(a.area) + ' / ' + v(a.target, 'm²') + (ok ? ' · ' + v(a.watts, 'W', 1) : ''),
+                  ),
+                )
+                .join('') +
+              (ok
+                ? stat('Straty przez przegrody', v(b.fabric, 'W', 1)) +
+                  stat('Mostki', v(b.bridge, 'W', 1)) +
+                  stat('Wentylacja i infiltracja', v(b.air, 'W', 1)) +
+                  stat('Dogrzewanie', v(b.extra, 'W', 1)) +
+                  stat('Moc jednostkowa', v((1000 * b.kw) / b.area, 'W/m²', 1)) +
+                  actions(btn('rank', 'Dobierz pompę', true), btn('csv', 'Pobierz CSV'))
+                : flag(b.errors.slice(0, 5).map(safe).join('<br>'))),
+          );
+          $('roomList').innerHTML = box(
+            'Pomieszczenia · ' + rooms.length,
+            b.rows
+              .map(
+                (a, i) =>
+                  '<button type="button" class="st-room" aria-pressed="' +
+                  (i === index) +
+                  '" data-study="select-' +
+                  i +
+                  '"><span>' +
+                  safe(a.name) +
+                  '<small>' +
+                  safe(floorNames[a.level]) +
+                  ' · ' +
+                  v(a.area, 'm²') +
+                  '</small></span><b>' +
+                  v(a.watts, 'W', 1) +
+                  '</b></button>',
+              )
+              .join('') +
+              (ok ? '' : sub('Wartości w pokojach są częściowe do czasu uzupełnienia całego domu.')) +
+              actions(btn('add', '+ Dodaj pokój')),
+          );
+          if (rooms[index])
+            rooms[index].parts.forEach((a, i) => {
+              tx('part' + i, v(b.rows[index].parts.find((part) => part.j === i)?.watts, 'W', 1));
+            });
+          $('roomReport').innerHTML = ok
+            ? box(
+                'Bilans pomieszczeń',
+                table(
+                  columns,
+                  b.rows.map((a) => record(a).map((x) => (typeof x === 'number' ? v(x, '', 2) : safe(x)))),
+                ) +
+                  sub(
+                    'Wymiana wewnętrzna ma przeciwne znaki po każdej stronie przegrody. Moc budynku pomija ten przepływ.',
+                  ),
+              )
+            : '';
+        }
+        function changed(o, k) {
+          if (k === 'kind') {
+            const u = baseU(o.kind);
+            o.u = u == null ? '' : String(Math.round(Number(String(u).replace(',', '.')) * 1e6) / 1e6);
+            o.size = '';
+            o.to = '';
+            o.peer = '';
+          }
+          if (k === 'level') o.level = Number(o.level);
+        }
+        function click(key) {
+          const [act, n] = key.split('-'),
+            r = rooms[index];
+          if (act === 'rank') {
+            p.sizing = { ...(p.sizing || Design.pumpDefaults(p)), source: 'rooms' };
+            save();
+            navigate('sizing');
+            return;
+          }
+          if (act === 'csv') {
+            const b = Design.balance(p, s);
+            if (b.kw !== null)
+              csv('OZC', [
+                ['Temperatura zewnętrzna °C', b.outside],
+                ['Odzysk %', Design.num(s.recovery)],
+                columns,
+                ...b.rows.map(record),
+                ['Moc budynku kW', b.kw],
+                [],
+                ['Pokój', 'Rodzaj wentylacji', 'Efektywny strumień m³/h', 'Infiltracja 1/h'],
+                ...b.rows.map((a, i) => [
+                  a.name,
+                  rooms[i].vent === 'natural' ? 'Naturalna' : 'Mechaniczna',
+                  a.effective,
+                  a.rate,
+                ]),
+                [],
+                [
+                  'Pokój',
+                  'Przegroda',
+                  'Ilość m², m lub szt.',
+                  'U, ψ lub χ',
+                  'Temperatura po drugiej stronie °C',
+                  'W',
+                ],
+                ...b.rows.flatMap((a, i) =>
+                  a.parts.map(({ j, watts }) => {
+                    const part = rooms[i].parts[j];
+                    return [
+                      a.name,
+                      Design.names[part.kind],
+                      part.kind === 'point' ? 1 : Design.num(part.size),
+                      Design.num(part.u),
+                      part.kind === 'zone'
+                        ? Design.num(part.to)
+                        : part.kind === 'inside'
+                          ? b.rows.find((row) => row.id === part.peer).temp
+                          : b.outside,
+                      watts,
+                    ];
+                  }),
+                ),
+              ]);
+            return;
+          }
+          if (act === 'add' || act === 'clone') {
+            if (rooms.length >= 300) return notify('Limit 300 pomieszczeń.');
+            const room =
+              act === 'clone'
+                ? {
+                    ...structuredClone(r),
+                    name: r.name.slice(0, 60) + ' (kopia)',
+                    parts: structuredClone(r.parts.filter((x) => x.kind !== 'inside')),
+                  }
+                : {
+                    name: 'Pokój ' + (rooms.length + 1),
+                    level: r?.level ?? Levels.index(p),
+                    vent: 'mechanical',
+                    infiltration: 'direct',
+                    temp: p.house?.inside ?? '20',
+                    area: '',
+                    height: '',
+                    flow: '',
+                    leak: '',
+                    boost: '0',
+                    parts: [],
+                  };
+            room.id = uid();
+            rooms.push(room);
+            index = rooms.length - 1;
+          } else if (act === 'drop') {
+            if (!confirm('Usunąć pokój i jego wspólne przegrody?')) return;
+            rooms.splice(index, 1);
+            for (const x of rooms) x.parts = x.parts.filter((a) => a.kind !== 'inside' || a.peer !== r.id);
+            index = Math.max(0, index - 1);
+          } else if (act === 'part' || act === 'bridge') {
+            if (r.parts.length >= 250) return notify('Limit 250 pozycji na pokój.');
+            const part = { kind: act === 'bridge' ? 'bridge' : 'wall' };
+            changed(part, 'kind');
+            r.parts.push(part);
+          } else if (act === 'remove') r.parts.splice(Number(n), 1);
+          else if (act === 'select') index = Number(n);
+          save();
+          draw();
+          if (act === 'part' || act === 'bridge')
+            [...el.querySelectorAll('.st-part')].at(-1)?.scrollIntoView({ block: 'nearest' });
+          else if (['add', 'clone', 'select'].includes(act))
+            el.querySelector('.st-editor').scrollIntoView({ block: 'nearest' });
+        }
+        return { main, refresh, changed, click, commit: () => (p.ozc = s) };
+      },
+    );
+  }
+  return { render };
+})();
+
+;
+
+// sizing.js
+const Sizing = (() => {
+  const { value: v, flag, grid, box, sub, stat, hero, btn, actions, ref, table } = Study;
+  function render(el) {
+    Study.mount(
+      el,
+      'pump',
+      'Automatyczny dobór pompy',
+      'Porównanie mocy grzewczej przy projektowej temperaturze powietrza i zadanej temperaturze wody.',
+      ({ p, field: f, choice, draw, save }) => {
+        const s = p.sizing || Design.pumpDefaults(p),
+          sources = {
+            rooms: 'OZC pomieszczeń',
+            house: 'Z wymiarów domu',
+            heat: 'Gotowe współczynniki U',
+            direct: 'Moc z projektu OZC',
+          },
+          phases = { 1: '1 faza', 3: '3 fazy' },
+          supply = { 35: 'W35 · 35 °C', 55: 'W55 · 55 °C' };
+        function main() {
+          return (
+            '<div class="st-cols"><div class="st-stack">' +
+            box(
+              'Warunki doboru',
+              choice(s, 'source', 'Źródło obciążenia CO', sources) +
+                (s.source === 'direct'
+                  ? grid(
+                      f(s, 'power', 'Moc CO z projektu', 'kW'),
+                      f(s, 'temp', 'Temperatura zewnętrzna', '°C'),
+                    )
+                  : actions(btn('edit', 'Otwórz dane obliczeń'))) +
+                grid(
+                  choice(s, 'supply', 'Zasilanie instalacji', supply),
+                  choice(s, 'phase', 'Zasilanie elektryczne', { any: 'Wszystkie', ...phases }),
+                ) +
+                grid(f(s, 'reserve', 'Zapas mocy CO', '%'), f(s, 'extra', 'Dodatkowa moc', 'kW')) +
+                sub(
+                  'Wymagana moc = CO × (1 + zapas) + dodatkowa moc. Wpisz tylko dodatki z projektu, np. na przygotowanie CWU. Dla samego CO pozostaw oba pola na 0.',
+                ),
+            ) +
+            '</div><div id="winner" aria-live="polite"></div></div><div id="candidates"></div>' +
+            box(
+              'Własne modele · ' + s.own.length,
+              sub(
+                'Możesz porównać urządzenia innych producentów. Wpisz wartości z karty dla dokładnie tej samej pary temperatur. Zmiana warunków wyłączy niepasujący wpis.',
+              ) +
+                s.own
+                  .map(
+                    (m, i) =>
+                      '<div class="st-part"><div class="st-between"><b>Karta ' +
+                      (i + 1) +
+                      '</b>' +
+                      btn('drop-' + i, 'Usuń') +
+                      '</div>' +
+                      grid(
+                        f(m, 'name', 'Producent i model', '', 'model' + i, true),
+                        choice(m, 'phase', 'Prąd', phases, 'phase' + i),
+                      ) +
+                      grid(
+                        f(m, 'temp', 'Powietrze', '°C', 'temp' + i),
+                        choice(m, 'supply', 'Woda', supply, 'supply' + i),
+                        f(m, 'output', 'Moc CO', 'kW', 'output' + i),
+                        f(m, 'cop', 'COP', '', 'cop' + i),
+                      ) +
+                      '</div>',
+                  )
+                  .join('') +
+                actions(btn('add', '+ Własna pompa')),
+            ) +
+            box(
+              'Jak czytać wynik',
+              sub(
+                'Wybieramy najmniejszą moc pokrywającą cel w jednym punkcie pracy. Przy remisie pierwszeństwo ma wyższy COP. Porównanie zakłada pokrycie całej mocy bez grzałki. Nie weryfikuje minimalnej modulacji, taktowania, hałasu, defrostu, dostępności modelu ani wydajności CWU. Przed zakupem sprawdź kartę, instalację i dobór z projektantem.',
+              ) +
+                sub(
+                  'Katalog historyczny Panasonic Aquarea J. Dla W35 i W55 użyto mocy HC i COP przy −20, −15, −7, +2 i +7 °C. Między punktami interpolujemy liniowo. Poza tabelą wymagamy własnej karty.',
+                ) +
+                ref(
+                  'https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf#page=57',
+                  'Panasonic 2022–2023 · MDC i MXC',
+                ),
+            )
+          );
+        }
+        function refresh() {
+          const a = Design.ranking(p, s),
+            w = a.winner;
+          const name = w ? safe(w.name) : 'Brak dopasowania';
+          const saved = p.energy?.pump;
+          $('winner').innerHTML = box(
+            'Wynik doboru',
+            hero('Cel przy ' + v(a.outside, '°C') + ' / W' + safe(s.supply), v(a.target, 'kW', 3)) +
+              stat('Obciążenie CO', v(a.kw, 'kW', 3)) +
+              (w
+                ? '<h4>' +
+                  name +
+                  '</h4>' +
+                  stat('Moc grzewcza', v(w.capacity, 'kW', 3)) +
+                  stat('Nadwyżka względem celu', v(w.delta, 'kW', 3)) +
+                  stat('COP', v(w.cop, '', 3)) +
+                  sub(
+                    (w.m
+                      ? 'Dane wpisane ręcznie'
+                      : w.interpolated
+                        ? 'Szacunek między punktami katalogowymi'
+                        : 'Punkt z katalogu') +
+                      ' · ' +
+                      phases[w.phase],
+                  ) +
+                  actions(btn('use', 'Zastosuj w projekcie', true)) +
+                  sub(
+                    'Zastąpi model i punkty pracy w „Pompa i energia”. Zachowa roczne zużycie i SPF do ponownej weryfikacji. W wycenie odśwież pozycje przez „Z projektu”.',
+                  )
+                : flag(
+                    a.target === null
+                      ? 'Uzupełnij wybrane źródło mocy, temperaturę i dodatki. Zapas 0–100%, dodatkowa moc 0–100 kW.'
+                      : 'Brak modelu spełniającego warunki. Sprawdź tabelę lub dodaj własną kartę.',
+                  )) +
+              (saved?.loadSource === 'design' && Design.stale(p, saved)
+                ? flag('Poprzedni dobór jest nieaktualny. W projekcie pozostaje wcześniej wybrany model.')
+                : ''),
+          );
+          $('candidates').innerHTML = box(
+            'Porównanie modeli',
+            table(
+              ['Model', 'Fazy', 'Moc CO', 'COP', 'Bilans', 'Ocena'],
+              a.rows.map((r) => [
+                safe(r.name || 'Brak nazwy') + (r.m ? ' · własny' : ''),
+                safe(r.phase),
+                v(r.capacity, 'kW', 3),
+                v(r.cop, '', 3),
+                v(r.delta, 'kW', 3),
+                r === w ? '<b class="st-good">Propozycja</b>' : r.reason || 'Pokrywa cel',
+              ]),
+            ) +
+              sub(
+                'Bilans oznacza moc urządzenia pomniejszoną o cel. Brak danych nie jest traktowany jako zerowa moc.',
+              ),
+          );
+        }
+        function click(k) {
+          if (k === 'edit') {
+            if (s.source !== 'rooms') p.heatMode = s.source === 'house' ? 'house' : 'manual';
+            save();
+            navigate(s.source === 'rooms' ? 'ozc' : 'heat');
+            return;
+          }
+          if (k === 'use') {
+            const match = Design.selected(p, s);
+            if (!match) return;
+            p.energy ??= {};
+            p.energy.pump = { ...p.energy.pump, ...match.pump };
+            save();
+            navigate('pump');
+            notify('Zapisano model. Sprawdź parametry roczne i wycenę.');
+            return;
+          }
+          if (k === 'add') {
+            if (s.own.length >= 100) return notify('Limit 100 własnych pomp.');
+            s.own.push({
+              name: '',
+              phase: s.phase === '3' ? '3' : '1',
+              supply: s.supply,
+              temp: String(Design.demand(p, s).outside ?? ''),
+              output: '',
+              cop: '',
+            });
+          } else if (k.startsWith('drop-')) s.own.splice(Number(k.slice(5)), 1);
+          save();
+          draw();
+          if (k === 'add') el.querySelector('[data-field="model' + (s.own.length - 1) + '"]').focus();
+        }
+        return { main, refresh, click, commit: () => (p.sizing = s) };
+      },
+    );
+  }
+  return { render };
+})();
+
+;
+
+// drain-view.js
+const DrainView = (() => {
+  const { value: v, flag, grid, box, sub, stat, hero, btn, actions, ref, table } = Study;
+  function chart(a) {
+    const low = a.z.reduce((x, y) => Math.min(x, y)),
+      high = a.z.reduce((x, y) => Math.max(x, y)),
+      span = Math.max(1, high - low);
+    const x = (i) => 36 + (460 * a.d[i]) / a.length,
+      y = (i) => 35 + (116 * (high - a.z[i])) / span;
+    return (
+      '<svg class="st-chart" viewBox="0 0 532 208" role="img" aria-label="Profil dna rury od początku do końca">' +
+      [35, 93, 151]
+        .map((h) => '<path d="M36 ' + h + 'H496" stroke="#cfdee3" stroke-dasharray="4 4"/>')
+        .join('') +
+      a.segments
+        .map(
+          (seg, i) =>
+            '<line x1="' +
+            x(i) +
+            '" y1="' +
+            y(i) +
+            '" x2="' +
+            x(i + 1) +
+            '" y2="' +
+            y(i + 1) +
+            '" stroke="' +
+            (seg.issue && seg.issue !== 'Brak kryterium' ? '#bc4024' : '#7050a6') +
+            '" stroke-width="5"/>',
+        )
+        .join('') +
+      a.z
+        .map(
+          (z, i) =>
+            '<circle cx="' +
+            x(i) +
+            '" cy="' +
+            y(i) +
+            '" r="5" stroke="#483576" stroke-width="2" fill="white"/>' +
+            (!i || i === a.z.length - 1 || (a.z.length < 10 && x(i) - x(i - 1) > 40 && x(i + 1) - x(i) > 40)
+              ? '<text x="' +
+                x(i) +
+                '" y="' +
+                (y(i) - 13) +
+                '" text-anchor="' +
+                (!i ? 'start' : i === a.z.length - 1 ? 'end' : 'middle') +
+                '">' +
+                v(z, 'cm', 2) +
+                '</text>'
+              : ''),
+        )
+        .join('') +
+      '<text x="36" y="188">1 · początek</text><text x="266" y="188" text-anchor="middle">' +
+      v(a.length, 'm') +
+      ' →</text><text x="496" y="188" text-anchor="end">' +
+      a.z.length +
+      ' · koniec</text></svg>'
+    );
+  }
+  function render(el) {
+    Study.mount(
+      el,
+      'route',
+      'Spadki kanalizacji',
+      'Kontrola odcinków grawitacyjnych na skalibrowanym rzucie. Rzędne dna podaj w centymetrach względem posadzki.',
+      ({ p, field: f, choice, save, draw }) => {
+        const lines = p.layers.h.filter((z) => z.path && z.t === 'KA');
+        const pick = { id: lines.find((x) => x.id === focusId)?.id || lines[0]?.id || '' };
+        let route, draft, heights;
+        function load() {
+          route = lines.find((x) => x.id === pick.id);
+          if (!route) return;
+          draft = {
+            approach: route.approach || 'custom',
+            minGrade: route.minGrade ?? '',
+            maxGrade: route.maxGrade ?? '',
+          };
+          heights = route.path.map((_, i) => route.inverts?.[i] ?? '');
+        }
+        load();
+        function commit() {
+          if (!route) return;
+          Object.assign(route, draft, { inverts: heights.slice() });
+        }
+        function main() {
+          const start = route
+            ? grid(
+                choice(
+                  pick,
+                  'id',
+                  'Trasa · ' + safe(Levels.name(p)),
+                  Object.fromEntries(lines.map((r) => [r.id, r.id + (r.note ? ' · ' + r.note : '')])),
+                  'drainId',
+                ),
+                choice(draft, 'approach', 'Rodzaj przewodu', {
+                  custom: 'Wymagania projektu',
+                  dry: 'Podejście niewentylowane',
+                  vented: 'Podejście wentylowane',
+                }),
+              ) +
+              (draft.approach !== 'custom'
+                ? sub(
+                    'Minimum dla wskazanego podejścia według tabeli 6 Wavin wynosi ' +
+                      v(Drain.minimum(draft), '%') +
+                      '. Sprawdź układ instalacji i zakres stosowania. Dla innych przewodów wybierz wymagania projektu.',
+                  )
+                : '') +
+              grid(
+                draft.approach === 'custom' ? f(draft, 'minGrade', 'Wymagane minimum', '%') : '',
+                f(draft, 'maxGrade', 'Maksimum · opcjonalne', '%'),
+              ) +
+              '<h4>Rzędne dna w kierunku przepływu</h4>' +
+              sub(
+                'Punkt 1 to początek rysowania. Ujemna rzędna leży poniżej posadzki. Puste załamania interpolujemy po długości. Wpisz pomiary, aby wykryć lokalny przeciwspadek.',
+              ) +
+              '<div class="st-map">' +
+              mini(route) +
+              '</div>' +
+              grid(
+                ...heights.map((_, i) =>
+                  f(
+                    heights,
+                    i,
+                    'P' +
+                      (i + 1) +
+                      (i === 0 ? ' · początek' : i === heights.length - 1 ? ' · koniec' : ' · załamanie'),
+                    'cm',
+                    'invert' + i,
+                  ),
+                ),
+              ) +
+              actions(
+                btn('reverse', 'Odwróć kierunek'),
+                btn('fill', 'Wyznacz koniec z minimum'),
+                btn('plan', 'Pokaż na rzucie'),
+              )
+            : sub('Na tym piętrze nie ma trasy KA. Narysuj ją od przyboru w stronę odpływu i ustaw skalę.') +
+              actions(btn('new', 'Narysuj kanalizację', true));
+          return (
+            '<div class="st-cols">' +
+            box('Przewód na piętrze', start) +
+            '<div id="drainResult" aria-live="polite"></div></div><div id="drainList"></div>' +
+            box(
+              'Kryteria i ograniczenia',
+              sub(
+                'Spadek [%] = różnica rzędnych dna [cm] / długość w rzucie [m]. W profilu pion jest powiększony. Tabela i 3D korzystają z tych samych rzędnych. Bez profilu 3D używa stałej wysokości trasy. Wycena nadal podaje długości w rzucie.',
+              ) +
+                sub(
+                  'Sprawdzamy każdy odcinek trasy KA oddzielnie. Piony między piętrami są poza zakresem. Sprawdź również połączenia tras, średnice, wentylację, dopuszczalne długości i przepustowość z projektantem.',
+                ) +
+                ref(
+                  'https://mediahub.wavin.com/asset/1d07e17b-5b6a-484a-8c17-18cdbd91c5cc/Systemy-kanalizacji-wewnetrznej-Katalog-produktow.pdf#page=18',
+                  'Wavin · tabela 6',
+                ) +
+                ' · ' +
+                ref('https://sklep.pkn.pl/pn-en-12056-2-2002p.html', 'PKN · PN-EN 12056-2'),
+            )
+          );
+        }
+        function mini(r) {
+          const a = r.path,
+            xx = a.map((p) => p[0]),
+            yy = a.map((p) => p[1]),
+            left = Math.min(...xx),
+            top = Math.min(...yy),
+            w = Math.max(...xx) - left,
+            h = Math.max(...yy) - top,
+            k = Math.min(440 / (w || 0.01), 120 / (h || 0.01));
+          const xy = a.map(([x, y]) => [266 + (x - left - w / 2) * k, 88 + (y - top - h / 2) * k]);
+          return (
+            '<svg class="st-chart" viewBox="0 0 532 176" role="img" aria-label="Widok z góry z numerami punktów"><polyline points="' +
+            xy.map((t) => t.join(',')).join(' ') +
+            '" fill="none" stroke="#7350aa" stroke-width="4"/>' +
+            xy
+              .map(
+                ([x, y], i) =>
+                  '<circle cx="' +
+                  x +
+                  '" cy="' +
+                  y +
+                  '" r="13" fill="' +
+                  (!i ? '#007665' : '#49366d') +
+                  '"/><text x="' +
+                  x +
+                  '" y="' +
+                  (y + 5) +
+                  '" text-anchor="middle" fill="white">' +
+                  (i + 1) +
+                  '</text>',
+              )
+              .join('') +
+            '</svg>'
+          );
+        }
+        function refresh() {
+          if (route) {
+            const c = Drain.check(route, p.ratio);
+            $('drainResult').innerHTML = box(
+              'Profil · ' + safe(route.id),
+              hero('Średni spadek', v(c.slope, '%', 3)) +
+                flag(safe(c.message), c.ok) +
+                stat('Długość pozioma', v(c.length, 'm', 3)) +
+                stat('Obniżenie dna', v(c.drop, 'cm', 3)) +
+                stat('Rzędna końca przy minimum', v(c.limit, 'cm', 3)) +
+                (c.z
+                  ? chart(c) +
+                    (c.assumed
+                      ? sub('Liczba interpolowanych załamań: ' + c.assumed + '. Pomiar może zmienić wynik.')
+                      : '') +
+                    table(
+                      ['Odcinek', 'Długość', 'Obniżenie', 'Spadek', 'Ocena'],
+                      c.segments.map((a, i) => [
+                        i + 1 + ' → ' + (i + 2),
+                        v(a.length, 'm', 3),
+                        v(a.drop, 'cm', 3),
+                        v(a.slope, '%', 3),
+                        a.issue ? '<b class="st-bad">' + a.issue + '</b>' : 'W zakresie',
+                      ]),
+                    )
+                  : sub('Wymagane są obie rzędne końcowe (−1000 do 10 000 cm) oraz skala planu.')),
+            );
+          }
+          const rows = Levels.all(p).flatMap((l) =>
+            l.layers.h
+              .filter((x) => x.t === 'KA' && x.path)
+              .map((x) => {
+                const c = Drain.check(x, l.ratio);
+                return [
+                  safe(Levels.name(l)),
+                  safe(x.id),
+                  v(c.length, 'm'),
+                  v(c.min, '%'),
+                  v(c.slope, '%', 3),
+                  '<span class="' + (c.ok ? 'st-good' : 'st-bad') + '">' + safe(c.message) + '</span>',
+                ];
+              }),
+          );
+          $('drainList').innerHTML = rows.length
+            ? box(
+                'Kontrola wszystkich pięter',
+                sub('Aby edytować inną kondygnację, przełącz piętro na rzucie.') +
+                  table(['Piętro', 'Trasa', 'Długość', 'Min.', 'Średnio', 'Stan'], rows),
+              )
+            : '';
+        }
+        function click(k) {
+          if (k === 'new') {
+            navigate('plan');
+            FloorUI.activate('drain', true);
+            prepare('line');
+            return;
+          }
+          if (k === 'plan') {
+            FloorUI.activate('drain', true);
+            goToItem('h', route.id);
+            return;
+          }
+          if (k === 'reverse') {
+            remember();
+            route.path.reverse();
+            heights.reverse();
+          }
+          if (k === 'fill') {
+            const c = Drain.check(route, p.ratio);
+            if (!Number.isFinite(c.limit) || c.limit < -1000 || c.limit > 10000)
+              return notify('Sprawdź skalę, minimum i początkową rzędną.');
+            if (
+              String(heights.at(-1)).trim() &&
+              !confirm('Zastąpić końcową rzędną? Wpisane rzędne pośrednie pozostaną bez zmian.')
+            )
+              return;
+            remember();
+            heights[heights.length - 1] = String(Math.floor(c.limit * 1e6 + 1e-8) / 1e6);
+          }
+          save();
+          draw();
+        }
+        let editing = null;
+        return {
+          main,
+          refresh,
+          commit,
+          click,
+          changed: (o, k, v, input) => {
+            if (o === pick) {
+              load();
+              editing = null;
+              return;
+            }
+            if (editing !== input) {
+              remember();
+              editing = input;
+              input.onblur = () => (editing = null);
+            }
+          },
+        };
+      },
+    );
+  }
+  return { render };
+})();
 
 ;
 
@@ -14985,6 +16812,9 @@ const Energy = (() => {
     if (scoped('h') && model) {
       rows.push({
         id: 'energy-pump-' + model,
+        ...(current.energy.pump.loadSource === 'design' && Design.stale(current, current.energy.pump)
+          ? { problem: 'Dobór pompy jest nieaktualny. Ponownie zastosuj model lub wybierz go ręcznie.' }
+          : {}),
         label: 'Pompa ciepła · ' + model,
         unit: 'kpl.',
         qty: 1,
@@ -15302,6 +17132,25 @@ const Energy = (() => {
   }
   function pumpResult(p) {
     const x = pumpCalc(p);
+    if (
+      (x.output === null || x.cop === null) &&
+      p.loadSource === 'design' &&
+      !p.air &&
+      p.selection &&
+      !Design.stale(current, p)
+    ) {
+      const d = Design.selected(current).design;
+      return card(
+        'Punkt projektowy · A' + dec(d.outside) + ' / W' + safe(d.supply),
+        safe(d.name),
+        line('Moc pompy', val(d.capacity, 'kW', 3)) +
+          line('COP', val(d.cop, '', 3)) +
+          line('Wymagana moc', val(d.target, 'kW', 3)) +
+          line('Nadwyżka', val(d.capacity - d.target, 'kW', 3)) +
+          note('Masz dane dla jednego punktu pracy. Pozostałe wartości możesz uzupełnić z karty producenta.'),
+        'en-output',
+      );
+    }
     if (x.output === null || x.cop === null)
       return card(
         'Punkt pracy',
@@ -15386,6 +17235,27 @@ const Energy = (() => {
     );
   }
   function originNote(p) {
+    if (p.loadSource === 'design') {
+      if (Design.stale(current, p))
+        return note(
+          'Dane doboru zmieniły się. Przelicz model w zakładce „Dobór pompy” przed użyciem wyceny.',
+          true,
+        );
+      const { design: d } = Design.selected(current);
+      return note(
+        'Dobór dla ' +
+          dec(d.outside) +
+          ' °C / W' +
+          safe(d.supply) +
+          ' · obciążenie ' +
+          dec(d.kw, 3) +
+          ' kW · cel ' +
+          dec(d.target, 3) +
+          ' kW · moc pompy ' +
+          dec(d.capacity, 3) +
+          ' kW. Sprawdź wartości roczne i SPF dla nowego modelu.',
+      );
+    }
     if (p.loadSource === 'house') return House.pumpNote(current, p, note);
     if (p.loadSource !== 'estimate') return '';
     return Heat.stale(Heat.state(current), p)
@@ -15431,6 +17301,7 @@ const Energy = (() => {
       '<div data-origin>' +
       originNote(p) +
       '</div><div class="en-actions">' +
+      act('sizing', 'Dobierz pompę', 'en-main') +
       act('heat', 'Oblicz straty ciepła domu', 'en-quiet') +
       '</div>';
     const yearly =
@@ -15660,6 +17531,13 @@ const Energy = (() => {
       const input = e.target,
         key = input.dataset.enK;
       if (current !== project || input.tagName !== 'INPUT') return;
+      if (view === 'pump' && p.loadSource === 'design' && ['model', 'output', 'cop', 'load'].includes(key)) {
+        p.loadSource = 'manual';
+        el.querySelector('[data-origin]').innerHTML = note(
+          'Zmieniono dane ręcznie. Sprawdź zgodność z doborem i wyceną.',
+          true,
+        );
+      }
       if (view === 'pump' && key === 'model') {
         p.preview = input.value;
         update('model', modelSummary(p));
@@ -15717,7 +17595,7 @@ const Energy = (() => {
     el.onclick = (e) => {
       const action = e.target.closest('button[data-en-do]')?.dataset.enDo;
       if (!action || current !== project) return;
-      if (action === 'heat' || action === 'pv' || action === 'pump') {
+      if (action === 'sizing' || action === 'heat' || action === 'pv' || action === 'pump') {
         navigate(action);
         return;
       }
@@ -16619,7 +18497,7 @@ const PlanTables = (() => {
           z.cid || '—',
           parts([
             parameters(b, z),
-            z.z != null && 'H = ' + dec(z.z) + ' cm',
+            z.t === 'KA' && z.inverts ? Drain.caption(z, p.ratio) : z.z != null && 'H = ' + dec(z.z) + ' cm',
             ...(p.risers || [])
               .filter((l) => b === 'h' && (l.from === z.id || l.to === z.id))
               .map((l) => l.type + ' ↕ ' + (l.to === z.id ? l.from : l.to)),
@@ -18724,6 +20602,8 @@ const FloorUI = (() => {
       .join('');
   }
   function pointForm(b, z) {
+    if (z.t === 'KA' && z.inverts && Drain.check(z, current.ratio).z)
+      return '<p class="note sp8">Wysokość trasy w 3D wynika z profilu dna.</p>';
     const select =
       b === 'h' && !z.path
         ? '<label class="formlabel">Instalacja<select id="editSystem">' +
@@ -19010,8 +20890,17 @@ const Scene = (() => {
           const color = b === 'h' ? FloorUI.hydroColor(z) : tone(b, z.t),
             h = Levels.zOf(z);
           if (z.path) {
-            const path = z.path.map(([x, y]) => point(world(i, x, y, h)));
-            for (let j = 1; j < path.length; j++) add(path[j - 1], path[j], color, 3.8, z.t === 'CW');
+            const profile = z.t === 'KA' && z.inverts ? Drain.check(z, f.ratio) : null;
+            const altitude = (j) => (profile?.z ? profile.z.at(j) / 100 : h);
+            const path = z.path.map(([x, y], j) => point(world(i, x, y, altitude(j))));
+            for (let j = 1; j < path.length; j++)
+              add(
+                path[j - 1],
+                path[j],
+                profile?.segments[j - 1]?.issue && profile.ready ? '#c03a21' : color,
+                3.8,
+                z.t === 'CW',
+              );
             for (const at of [z.path[0], z.path.at(-1)]) {
               const m = f.layers[b].find(
                 (m) =>
@@ -19021,8 +20910,9 @@ const Scene = (() => {
                   show(b, m) &&
                   (b !== 'h' || Levels.network(m) === Levels.network(z)),
               );
-              if (m && Levels.zOf(m) !== h)
-                add(point(world(i, ...at, h)), point(world(i, ...at, Levels.zOf(m))), color, 2.6);
+              const endZ = altitude(at === z.path[0] ? 0 : -1);
+              if (m && Levels.zOf(m) !== endZ)
+                add(point(world(i, ...at, endZ)), point(world(i, ...at, Levels.zOf(m))), color, 2.6);
             }
           } else if (pointsVisible) {
             const v = point(world(i, z.x, z.y, h)),
@@ -19340,6 +21230,9 @@ const names = {
   pv: ['Fotowoltaika', 'sun'],
   hydro: ['Przepływ w rurach', 'h'],
   heat: ['Straty ciepła', 'plot'],
+  ozc: ['OZC', 'plot'],
+  sizing: ['Dobór pompy', 'pump'],
+  grades: ['Spadki KA', 'route'],
   pump: ['Pompa i energia', 'pump'],
   flows: ['Bilans powietrza', 'r'],
   ducts: ['Kanały', 'route'],
@@ -19348,7 +21241,7 @@ const names = {
 };
 const byBranch = {
   e: ['plan', 'list', 'cab', 'tree', 'pv'],
-  h: ['plan', 'hydro', 'heat', 'pump'],
+  h: ['plan', 'hydro', 'grades', 'heat', 'ozc', 'sizing', 'pump'],
   r: ['plan', 'flows', 'ducts'],
 };
 const targetSection = {
@@ -19360,6 +21253,9 @@ const targetSection = {
   hydro: 'energy',
   heat: 'energy',
   pump: 'energy',
+  ozc: 'energy',
+  sizing: 'energy',
+  grades: 'energy',
   flows: 'vent',
   ducts: 'vent',
   hybrid: 'hybrid',
@@ -19441,6 +21337,9 @@ function navigate(view) {
     renderPanel();
     fit();
   } else if (chosen === 'electric') Elec.render(view);
+  else if (view === 'ozc') Rooms.render($(chosen));
+  else if (view === 'sizing') Sizing.render($(chosen));
+  else if (view === 'grades') DrainView.render($(chosen));
   else if (chosen === 'energy') Energy.render($(chosen), view);
   else if (chosen === 'vent') Vent.render($(chosen), view);
   else if (chosen === 'hybrid') Hybrid.render($(chosen));

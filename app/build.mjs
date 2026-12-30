@@ -47,6 +47,8 @@ const mod = [
   'rooms',
   'sizing',
   'drain-view',
+  'network',
+  'network-view',
   'energy',
   'vent',
   'reports',

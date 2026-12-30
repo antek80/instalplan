@@ -33,9 +33,23 @@ const Sizing = (() => {
                   choice(s, 'phase', 'Zasilanie elektryczne', { any: 'Wszystkie', ...phases }),
                 ) +
                 grid(f(s, 'reserve', 'Zapas mocy CO', '%'), f(s, 'extra', 'Dodatkowa moc', 'kW')) +
-                sub(
-                  'Wymagana moc = CO × (1 + zapas) + dodatkowa moc. Wpisz tylko dodatki z projektu, np. na przygotowanie CWU. Dla samego CO pozostaw oba pola na 0.',
-                ),
+                choice(s, 'dhw', 'Przygotowanie ciepłej wody', {
+                  off: 'Tylko CO lub ręczny dodatek',
+                  auto: 'CO i CWU z danych domu',
+                }) +
+                (s.dhw === 'auto'
+                  ? grid(
+                      f(s, 'hours', 'Czas pracy na CWU', 'h/dobę'),
+                      f(s, 'storage', 'Temperatura zasobnika', '°C'),
+                      f(s, 'loss', 'Straty zasobnika i cyrkulacji', '%'),
+                    ) +
+                    sub(
+                      'Uzupełnij pobór w „Stratach ciepła”. CO pracuje przez pozostałe godziny doby. Moc CWU sprawdzamy osobno przy W55 dla zasobnika poniżej 55 °C. Nie dodawaj ponownie CWU w polu dodatkowej mocy.',
+                    ) +
+                    actions(btn('water', 'Otwórz dane CWU'))
+                  : sub(
+                      'Cel CO = obciążenie × (1 + zapas) + dodatkowa moc. Dla samego CO możesz zostawić oba pola na 0.',
+                    )),
             ) +
             '</div><div id="winner" aria-live="polite"></div></div><div id="candidates"></div>' +
             box(
@@ -60,6 +74,9 @@ const Sizing = (() => {
                         choice(m, 'supply', 'Woda', supply, 'supply' + i),
                         f(m, 'output', 'Moc CO', 'kW', 'output' + i),
                         f(m, 'cop', 'COP', '', 'cop' + i),
+                        s.dhw === 'auto'
+                          ? f(m, 'dhwPower', 'Moc przy W55 i tej samej temperaturze', 'kW', 'dhwPower' + i)
+                          : '',
                       ) +
                       '</div>',
                   )
@@ -69,14 +86,14 @@ const Sizing = (() => {
             box(
               'Jak czytać wynik',
               sub(
-                'Wybieramy najmniejszą moc pokrywającą cel w jednym punkcie pracy. Przy remisie pierwszeństwo ma wyższy COP. Porównanie zakłada pokrycie całej mocy bez grzałki. Nie weryfikuje minimalnej modulacji, taktowania, hałasu, defrostu, dostępności modelu ani wydajności CWU. Przed zakupem sprawdź kartę, instalację i dobór z projektantem.',
+                'Wybieramy najmniejszą moc pokrywającą cel w jednym punkcie pracy. Przy remisie pierwszeństwo ma wyższy COP. Porównanie zakłada pokrycie całej mocy bez grzałki. Nie weryfikuje minimalnej modulacji, taktowania, hałasu, defrostu, dostępności modelu ani czasu ładowania przez konkretną wężownicę. Przed zakupem sprawdź kartę, instalację i dobór z projektantem.',
               ) +
                 sub(
-                  'Katalog historyczny Panasonic Aquarea J. Dla W35 i W55 użyto mocy HC i COP przy −20, −15, −7, +2 i +7 °C. Między punktami interpolujemy liniowo. Poza tabelą wymagamy własnej karty.',
+                  'Aquarea J, K, L i M. Tabele W35 i W55 od −20 do +7 °C, wybrane jednostki od −25 °C. Pomiędzy punktami interpolacja liniowa, poza zakresem tylko własna karta.',
                 ) +
                 ref(
-                  'https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf#page=57',
-                  'Panasonic 2022–2023 · MDC i MXC',
+                  'https://www.panasonicproclub.com/uploads/LT/catalogues/AQUAREA_GEN_26_LR.pdf#page=123',
+                  'Panasonic 2026 · s. 123, 126–127, 129–131',
                 ),
             )
           );
@@ -90,11 +107,34 @@ const Sizing = (() => {
             'Wynik doboru',
             hero('Cel przy ' + v(a.outside, '°C') + ' / W' + safe(s.supply), v(a.target, 'kW', 3)) +
               stat('Obciążenie CO', v(a.kw, 'kW', 3)) +
+              (s.dhw === 'auto'
+                ? a.water.add === null
+                  ? flag('Sprawdź dane CWU, temperaturę zasobnika i godziny pracy.')
+                  : stat('Energia CWU z uwzględnieniem strat', v(a.water.energy, 'kWh/dobę')) +
+                    stat('Dostępna woda po zmieszaniu', v(a.water.litres, 'l')) +
+                    stat('Wymagana moc CWU', v(a.water.power, 'kW', 3)) +
+                    stat('Zwiększenie mocy CO na czas przerwy', v(a.water.add, 'kW', 3)) +
+                    (w ? stat('Moc pompy przy W55', v(w.hot, 'kW', 3)) : '')
+                : '') +
               (w
                 ? '<h4>' +
                   name +
                   '</h4>' +
                   stat('Moc grzewcza', v(w.capacity, 'kW', 3)) +
+                  (w.data
+                    ? '<details><summary>Sprawdź punkty pracy</summary>' +
+                      table(
+                        ['Powietrze', 'Moc W35', 'COP', 'Moc W55', 'COP'],
+                        w.data.map(([t, h, c, h55, c55]) => [
+                          v(t, '°C'),
+                          v(h, 'kW'),
+                          v(c),
+                          v(h55, 'kW'),
+                          v(c55),
+                        ]),
+                      ) +
+                      '</details>'
+                    : '') +
                   stat('Nadwyżka względem celu', v(w.delta, 'kW', 3)) +
                   stat('COP', v(w.cop, '', 3)) +
                   sub(
@@ -122,11 +162,12 @@ const Sizing = (() => {
           $('candidates').innerHTML = box(
             'Porównanie modeli',
             table(
-              ['Model', 'Fazy', 'Moc CO', 'COP', 'Bilans', 'Ocena'],
+              ['Model', 'Fazy', 'Moc CO', ...(s.dhw === 'auto' ? ['Moc W55'] : []), 'COP', 'Bilans', 'Ocena'],
               a.rows.map((r) => [
                 safe(r.name || 'Brak nazwy') + (r.m ? ' · własny' : ''),
                 safe(r.phase),
                 v(r.capacity, 'kW', 3),
+                ...(s.dhw === 'auto' ? [v(r.hot, 'kW', 3)] : []),
                 v(r.cop, '', 3),
                 v(r.delta, 'kW', 3),
                 r === w ? '<b class="st-good">Propozycja</b>' : r.reason || 'Pokrywa cel',
@@ -138,6 +179,12 @@ const Sizing = (() => {
           );
         }
         function click(k) {
+          if (k === 'water') {
+            p.heatMode = 'house';
+            save();
+            navigate('heat');
+            return;
+          }
           if (k === 'edit') {
             if (s.source !== 'rooms') p.heatMode = s.source === 'house' ? 'house' : 'manual';
             save();
@@ -169,7 +216,19 @@ const Sizing = (() => {
           draw();
           if (k === 'add') el.querySelector('[data-field="model' + (s.own.length - 1) + '"]').focus();
         }
-        return { main, refresh, click, commit: () => (p.sizing = s) };
+        return {
+          main,
+          refresh,
+          click,
+          changed(o, k) {
+            if (k === 'dhw') {
+              s.hours ??= '2';
+              s.loss ??= '0';
+              s.storage ??= '50';
+            }
+          },
+          commit: () => (p.sizing = s),
+        };
       },
     );
   }

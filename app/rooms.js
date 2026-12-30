@@ -21,6 +21,60 @@ const Rooms = (() => {
             door: p.house?.doorU,
             roof: p.house?.roofU,
           })[k];
+        const climate = {
+          '': 'Własne temperatury',
+          ...Object.fromEntries(
+            Object.entries(Design.climates).map(([z, [t]]) => [z, 'Strefa ' + z + ' · ' + t + ' °C']),
+          ),
+        };
+        function slabForm() {
+          if (!rooms.some((r) => r.parts.some((a) => a.kind === 'slab'))) return '';
+          return box(
+            'Płyta na gruncie',
+            sub(
+              'Jedna wspólna płyta. Pole obliczamy z powierzchni oznaczonych „Grunt · z geometrii płyty”. Podaj obwód odsłonięty, opór warstw bez oporów powierzchniowych oraz parametry gruntu z projektu.',
+            ) +
+              grid(
+                f(s, 'perimeter', 'Obwód zewnętrzny', 'm'),
+                f(s, 'thickness', 'Grubość ściany', 'cm'),
+                f(s, 'soil', 'λ gruntu', 'W/(m·K)'),
+                f(s, 'resistance', 'Opór warstw R', 'm²K/W'),
+                f(s, 'depth', 'Zagłębienie', 'm'),
+                f(s, 'edge', 'Mostek krawędzi ψ', 'W/(m·K)'),
+                f(s, 'water', 'Korekta wód gruntowych'),
+                f(s, 'variation', 'Korekta sezonowa'),
+              ) +
+              sub(
+                'Dla posadzki na poziomie terenu wpisz 0 m. Mostek krawędzi wpisz tylko raz. Współczynniki 1 oznaczają brak korekt. Ściany piwnicy rozlicz oddzielnie. Parametry wymagają potwierdzenia.',
+              ) +
+              '<div id="slabResult"></div>',
+          );
+        }
+        function layers(a, i) {
+          const method = choice(
+            a,
+            'uMode',
+            'Przenikanie',
+            { '': 'Gotowe U', layers: 'Oblicz z warstw' },
+            'mode' + i,
+          );
+          if (a.uMode !== 'layers') return method + f(a, 'u', 'U', 'W/(m²·K)', 'u' + i);
+          return (
+            method +
+            grid(f(a, 'rsi', 'Rsi', 'm²K/W', 'rsi' + i), f(a, 'rse', 'Rse', 'm²K/W', 'rse' + i)) +
+            sub('Podaj grubość i λ dla każdej warstwy jednorodnej. Pozostałe pary zostaw puste.') +
+            [1, 2, 3, 4, 5]
+              .map((n) =>
+                grid(
+                  f(a, 'cm' + n, 'Warstwa ' + n, 'cm', 'cm' + i + '_' + n),
+                  f(a, 'lambda' + n, 'λ', 'W/(m·K)', 'lambda' + i + '_' + n),
+                ),
+              )
+              .join('') +
+            f(a, 'correction', 'Poprawka ΔU', 'W/(m²·K)', 'correction' + i)
+          );
+        }
+
         function roomForm(r) {
           if (!r)
             return (
@@ -56,13 +110,17 @@ const Rooms = (() => {
                         k === 'bridge' ? 'm' : 'm²',
                         'size' + i,
                       ),
-                  f(
-                    a,
-                    'u',
-                    k === 'point' ? 'χ' : k === 'bridge' ? 'ψ' : k === 'ground' ? 'U efektywne' : 'U',
-                    k === 'point' ? 'W/K' : k === 'bridge' ? 'W/(m·K)' : 'W/(m²·K)',
-                    'u' + i,
-                  ),
+                  k === 'slab'
+                    ? sub('Parametry wspólnej płyty ustawisz nad danymi pokoju.')
+                    : ['wall', 'roof', 'floor', 'inside', 'zone'].includes(k)
+                      ? layers(a, i)
+                      : f(
+                          a,
+                          'u',
+                          k === 'point' ? 'χ' : k === 'bridge' ? 'ψ' : k === 'ground' ? 'U efektywne' : 'U',
+                          k === 'point' ? 'W/K' : k === 'bridge' ? 'W/(m·K)' : 'W/(m²·K)',
+                          'u' + i,
+                        ),
                   k === 'zone'
                     ? f(a, 'to', 'Temperatura strefy', '°C', 'to' + i)
                     : k === 'inside'
@@ -110,6 +168,12 @@ const Rooms = (() => {
                     grid(f(r, 'shield', 'Osłonięcie e', ''), f(r, 'eps', 'Wsp. wysokości ε', ''))
                 : f(r, 'leak', 'Infiltracja', '1/h'),
             ) +
+            (r.vent === 'mechanical' && rooms.length > 1
+              ? grid(
+                  choice(r, 'airFrom', 'Dopływ z pokoju', { ...peers, '': 'Brak transferu' }),
+                  r.airFrom ? f(r, 'transferFlow', 'Strumień z pokoju', 'm³/h') : '',
+                ) + sub('Wpisz powietrze transferowe osobno, bez doliczania go do nawiewu zewnętrznego.')
+              : '') +
             (r.infiltration === 'n50'
               ? sub(
                   'Metoda z materiałów PWr (2006). Infiltracja = 2 × n50 × e × ε. Podaj współczynniki z projektu.',
@@ -123,7 +187,7 @@ const Rooms = (() => {
             ) +
             '<h4>Przegrody i mostki</h4>' +
             sub(
-              'Od ścian odejmij okna i drzwi. Wspólną ścianę lub strop między pokojami wpisz tylko raz. Dla gruntu podaj U efektywne po korektach do zewnętrznej różnicy temperatur.',
+              'Od ścian odejmij okna i drzwi. Wspólną ścianę lub strop między pokojami wpisz tylko raz. Dla gruntu wybierz gotowe U efektywne lub obliczenia z geometrii wspólnej płyty.',
             ) +
             parts +
             actions(
@@ -138,25 +202,52 @@ const Rooms = (() => {
             '<div class="st-cols"><div class="st-stack">' +
             box(
               'Warunki projektowe',
-              grid(
-                f(s, 'outside', 'Temperatura zewnętrzna', '°C'),
-                f(s, 'recovery', 'Odzysk zimą · 0 bez odzysku', '%'),
+              sub(
+                'Bilans projektowy do weryfikacji. Pełnej zgodności z PN-EN 12831-1 i polskim załącznikiem nie potwierdzono.',
               ) +
+                choice(s, 'climate', 'Strefa klimatyczna w Polsce', climate) +
+                grid(
+                  f(s, 'mean', 'Średnia roczna do gruntu', '°C'),
+                  f(s, 'location', 'Miejscowość lub stacja', '', 'location', true),
+                ) +
+                sub(
+                  'Wybór strefy wstawia wartości orientacyjne. Sprawdź lokalizację na mapie i dostosuj temperatury do projektu.',
+                ) +
+                ref(
+                  'https://www.viessmann.edu.pl/wp-content/uploads/GE__AJT_13_05_2026.pdf#page=63',
+                  'Mapa stref',
+                ) +
+                grid(
+                  f(s, 'outside', 'Temperatura zewnętrzna', '°C'),
+                  f(s, 'recovery', 'Odzysk zimą · 0 bez odzysku', '%'),
+                ) +
                 sub(
                   'Sprawdź ogrzewany metraż każdego piętra. Dla nieogrzewanego wpisz 0. Dane początkowe pochodzą z zakładki „Straty ciepła”.',
                 ) +
                 grid(...levels.map((l, i) => f(s.targets, i, safe(Levels.name(l)), 'm²', 'target' + i))),
             ) +
+            slabForm() +
             box('Dane pokoju', roomForm(rooms[index]), 'st-editor') +
             '</div><div class="st-stack"><div id="roomTotal" aria-live="polite"></div><div id="roomList"></div></div></div>' +
             '<div id="roomReport"></div>' +
             box(
               'Zakres obliczeń',
               sub(
-                'Bilans stacjonarny. Przenikanie liczymy jako Σ(A × U × ΔT), mostki jako Σ(ψ × L × ΔT) + Σ(χ × ΔT). Wentylacja mechaniczna to 0,34 × [V̇ × (1 − η) + n × kubatura] × ΔT. Odzysk dotyczy powietrza zewnętrznego, przepływy między pokojami nie są wyznaczane. Dogrzewanie liczymy jednocześnie we wszystkich pokojach. Przegrody wspólne bilansujemy po obu stronach. Ujemną moc odbiornika ograniczamy do zera.',
+                'Bilans stacjonarny. Przenikanie liczymy jako Σ(A × U × ΔT), mostki jako Σ(ψ × L × ΔT) + Σ(χ × ΔT). Wentylacja mechaniczna to 0,34 × [V̇ × (1 − η) + n × kubatura] × ΔT. Odzysk dotyczy powietrza zewnętrznego, transfery między pokojami dodają 0,34 × V̇ × różnica temperatur w pokoju odbierającym. Dogrzewanie liczymy jednocześnie we wszystkich pokojach. Przegrody wspólne bilansujemy po obu stronach. Ujemną moc odbiornika ograniczamy do zera.',
               ) +
                 sub(
                   'Do weryfikacji projektanta pozostają warunki klimatyczne, efektywne straty do gruntu, mostki, strumienie powietrza i dogrzewanie. Kalkulator nie poświadcza zgodności z PN-EN 12831-1 ani jej załącznikiem krajowym.',
+                ) +
+                sub(
+                  'Grunt: B′ = 2A/P. Straty wynikają z U płyty, korekt wód i sezonu oraz różnicy między temperaturą pokoju a średnią roczną. U z warstw = 1/(Rsi + Σd/λ + Rse) + ΔU.',
+                ) +
+                ref(
+                  'https://www.users.fs.cvut.cz/~zmrhavla/EE/07_EE_Heating_Load.pdf#page=33',
+                  'ČVUT · przenikanie do gruntu',
+                ) +
+                ref(
+                  'https://ios.edu.pl/wp-content/uploads/2018/02/WIELOWARIANTOWA-ANALIZA.pdf#page=56',
+                  'IOŚ · parametry stref',
                 ) +
                 ref('https://sklep.pkn.pl/pn-en-12831-1-2017-08e.html', 'PKN · zakres normy') +
                 ' · ' +
@@ -198,6 +289,13 @@ const Rooms = (() => {
         function refresh() {
           const b = Design.balance(p, s),
             ok = b.kw !== null;
+          if ($('slabResult'))
+            $('slabResult').innerHTML = b.slab
+              ? stat('Powierzchnia płyty', v(b.slab.area, 'm²')) +
+                stat('Wymiar B′', v(b.slab.B, 'm')) +
+                stat('U gruntu', v(b.slab.ug, 'W/(m²·K)', 3)) +
+                stat('Po korektach do średniej rocznej', v(b.slab.u, 'W/(m²·K)', 3))
+              : flag('Uzupełnij dane płyty.');
           $('roomTotal').innerHTML = box(
             'Obciążenie cieplne',
             hero('CO przy ' + v(b.outside, '°C'), v(b.kw, 'kW', 3)) +
@@ -243,7 +341,11 @@ const Rooms = (() => {
           );
           if (rooms[index])
             rooms[index].parts.forEach((a, i) => {
-              tx('part' + i, v(b.rows[index].parts.find((part) => part.j === i)?.watts, 'W', 1));
+              const pos = b.rows[index].parts.find((part) => part.j === i);
+              tx(
+                'part' + i,
+                v(pos?.watts, 'W', 1) + (a.uMode === 'layers' ? ' · U = ' + v(pos?.u, 'W/(m²·K)', 3) : ''),
+              );
             });
           $('roomReport').innerHTML = ok
             ? box(
@@ -259,7 +361,28 @@ const Rooms = (() => {
             : '';
         }
         function changed(o, k) {
+          if (k === 'climate' && Object.hasOwn(Design.climates, s.climate))
+            [s.outside, s.mean] = Design.climates[s.climate];
+          if (k === 'outside' || k === 'mean') {
+            s.climate = '';
+            el.querySelector('[data-field=climate]').value = '';
+          }
+          if (k === 'vent' && o.vent === 'natural') o.airFrom = '';
+          if (k === 'uMode' && o.uMode === 'layers') {
+            o.rsi ??= o.kind === 'roof' ? 0.1 : o.kind === 'floor' ? 0.17 : 0.13;
+            o.rse ??= o.kind === 'inside' ? 0.13 : 0.04;
+            o.correction ??= 0;
+          }
           if (k === 'kind') {
+            o.uMode = '';
+            if (o.kind === 'slab') {
+              s.perimeter ??= p.house?.perimeter0 ?? '';
+              s.thickness ??= p.house?.wall ?? '';
+              s.depth ??= 0;
+              s.edge ??= 0;
+              s.water ??= 1;
+              s.variation ??= 1;
+            }
             const u = baseU(o.kind);
             o.u = u == null ? '' : String(Math.round(Number(String(u).replace(',', '.')) * 1e6) / 1e6);
             o.size = '';
@@ -281,18 +404,33 @@ const Rooms = (() => {
             const b = Design.balance(p, s);
             if (b.kw !== null)
               csv('OZC', [
+                ['Stacja', s.location, 'Strefa', s.climate, 'Średnia roczna °C', s.mean],
+                ...(b.slab
+                  ? [['Płyta m²', b.slab.area, 'B′ m', b.slab.B, 'Ug', b.slab.ug, 'U po korektach', b.slab.u]]
+                  : []),
                 ['Temperatura zewnętrzna °C', b.outside],
                 ['Odzysk %', Design.num(s.recovery)],
                 columns,
                 ...b.rows.map(record),
                 ['Moc budynku kW', b.kw],
                 [],
-                ['Pokój', 'Rodzaj wentylacji', 'Efektywny strumień m³/h', 'Infiltracja 1/h'],
+                [
+                  'Pokój',
+                  'Rodzaj wentylacji',
+                  'Efektywny strumień m³/h',
+                  'Infiltracja 1/h',
+                  'Transfer z pokoju',
+                  'm³/h',
+                  'W transferu',
+                ],
                 ...b.rows.map((a, i) => [
                   a.name,
                   rooms[i].vent === 'natural' ? 'Naturalna' : 'Mechaniczna',
                   a.effective,
                   a.rate,
+                  rooms.find((r) => r.id === rooms[i].airFrom)?.name || '',
+                  rooms[i].airFrom ? Design.num(rooms[i].transferFlow) : 0,
+                  a.transfer,
                 ]),
                 [],
                 [
@@ -304,18 +442,14 @@ const Rooms = (() => {
                   'W',
                 ],
                 ...b.rows.flatMap((a, i) =>
-                  a.parts.map(({ j, watts }) => {
+                  a.parts.map(({ j, watts, u, to }) => {
                     const part = rooms[i].parts[j];
                     return [
                       a.name,
                       Design.names[part.kind],
                       part.kind === 'point' ? 1 : Design.num(part.size),
-                      Design.num(part.u),
-                      part.kind === 'zone'
-                        ? Design.num(part.to)
-                        : part.kind === 'inside'
-                          ? b.rows.find((row) => row.id === part.peer).temp
-                          : b.outside,
+                      u,
+                      to,
                       watts,
                     ];
                   }),
@@ -329,6 +463,7 @@ const Rooms = (() => {
               act === 'clone'
                 ? {
                     ...structuredClone(r),
+                    airFrom: '',
                     name: r.name.slice(0, 60) + ' (kopia)',
                     parts: structuredClone(r.parts.filter((x) => x.kind !== 'inside')),
                   }
@@ -351,7 +486,10 @@ const Rooms = (() => {
           } else if (act === 'drop') {
             if (!confirm('Usunąć pokój i jego wspólne przegrody?')) return;
             rooms.splice(index, 1);
-            for (const x of rooms) x.parts = x.parts.filter((a) => a.kind !== 'inside' || a.peer !== r.id);
+            for (const x of rooms) {
+              x.parts = x.parts.filter((a) => a.kind !== 'inside' || a.peer !== r.id);
+              if (x.airFrom === r.id) x.airFrom = '';
+            }
             index = Math.max(0, index - 1);
           } else if (act === 'part' || act === 'bridge') {
             if (r.parts.length >= 250) return notify('Limit 250 pozycji na pokój.');

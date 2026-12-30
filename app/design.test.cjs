@@ -104,10 +104,10 @@ test('Dobór wg mocy przy mrozie, nie mocy nominalnej. W55, fazy i rezerwa zmien
   const winner = (s) => Design.ranking({}, pick(s)).winner;
   assert.match(winner({}).name, /MDC09/);
   near(winner({}).capacity, 6.43);
-  assert.match(winner({ supply: '55' }).name, /MXC09/);
+  assert.match(winner({ supply: '55' }).name, /UDZ12/);
   assert.equal(winner({ phase: '3' }).phase, '3');
-  assert.match(winner({ reserve: 10 }).name, /MXC09/);
-  assert.match(winner({ extra: 4 }).name, /MXC12/);
+  assert.match(winner({ reserve: 10 }).name, /WDG09/);
+  assert.match(winner({ extra: 4 }).name, /WXG12/);
   assert.equal(winner({ power: 17 }), undefined);
 });
 test('Tabela katalogowa interpoluje równolegle moc i COP. Brak ekstrapolacji', () => {
@@ -126,8 +126,9 @@ test('Karta indywidualna wymaga tej samej pary temperatur. Nie dopisuje sztuczny
   assert.equal(item.design.name, 'PC');
   assert.equal(item.pump.air, '');
   assert.equal(Object.keys(item.pump.points).length, 0);
-  assert.equal(Design.selected({}, { ...s, temp: -22 }), null);
-  assert.equal(Design.selected({}, { ...s, supply: '55' }), null);
+  assert.notEqual(Design.selected({}, { ...s, temp: -22 }).design.name, 'PC');
+  assert.notEqual(Design.selected({}, { ...s, supply: '55' }).design.name, 'PC');
+  assert.equal(Design.selected({}, { ...s, temp: -26 }), null);
 });
 test('Zmiana obliczeń OZC unieważnia wybrany model i ponowny dobór bez danych', () => {
   const p = fixture();

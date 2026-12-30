@@ -194,10 +194,12 @@ const ProjectData = (() => {
         }
       }
     }
+    if (p.sewer != null) ok(obj(p.sewer) && Object.values(p.sewer).every(simple));
     if (p.ozc != null) {
       const s = p.ozc;
       ok(
         obj(s) &&
+          Object.entries(s).every(([k, v]) => k === 'targets' || k === 'rooms' || simple(v)) &&
           simple(s.outside) &&
           simple(s.recovery) &&
           array(s.targets, 20) &&
@@ -223,6 +225,7 @@ const ProjectData = (() => {
                   'roof',
                   'floor',
                   'ground',
+                  'slab',
                   'zone',
                   'inside',
                   'point',
@@ -274,6 +277,7 @@ const ProjectData = (() => {
       for (const link of p.risers || []) {
         ok(
           obj(link) &&
+            Object.values(link).every(simple) &&
             ['ZW', 'CW', 'CO', 'KA'].includes(link.type) &&
             points.has(link.from) &&
             points.has(link.to) &&

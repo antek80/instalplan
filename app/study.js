@@ -76,7 +76,7 @@ const Study = (() => {
             '<option value="' +
             safe(v) +
             '"' +
-            (String(o[k]) === v ? ' selected' : '') +
+            (String(o[k] ?? '') === v ? ' selected' : '') +
             '>' +
             safe(t) +
             '</option>',

@@ -136,7 +136,7 @@ const DrainView = (() => {
               actions(btn('new', 'Narysuj kanalizację', true));
           return (
             '<div class="st-cols">' +
-            box('Przewód na piętrze', start) +
+            box('Przewód na piętrze', start + actions(btn('network', 'Sprawdź całą sieć KA'))) +
             '<div id="drainResult" aria-live="polite"></div></div><div id="drainList"></div>' +
             box(
               'Kryteria i ograniczenia',
@@ -144,7 +144,7 @@ const DrainView = (() => {
                 'Spadek [%] = różnica rzędnych dna [cm] / długość w rzucie [m]. W profilu pion jest powiększony. Tabela i 3D korzystają z tych samych rzędnych. Bez profilu 3D używa stałej wysokości trasy. Wycena nadal podaje długości w rzucie.',
               ) +
                 sub(
-                  'Sprawdzamy każdy odcinek trasy KA oddzielnie. Piony między piętrami są poza zakresem. Sprawdź również połączenia tras, średnice, wentylację, dopuszczalne długości i przepustowość z projektantem.',
+                  'Tutaj sprawdzisz profil trasy. W zakładce „Sieć KA” połączysz obliczenia dla wszystkich pięter, sprawdzisz piony, średnice i obciążenia.',
                 ) +
                 ref(
                   'https://mediahub.wavin.com/asset/1d07e17b-5b6a-484a-8c17-18cdbd91c5cc/Systemy-kanalizacji-wewnetrznej-Katalog-produktow.pdf#page=18',
@@ -242,6 +242,7 @@ const DrainView = (() => {
             : '';
         }
         function click(k) {
+          if (k === 'network') return navigate('network');
           if (k === 'new') {
             navigate('plan');
             FloorUI.activate('drain', true);

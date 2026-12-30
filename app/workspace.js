@@ -11,6 +11,7 @@ const names = {
   ozc: ['OZC', 'plot'],
   sizing: ['Dobór pompy', 'pump'],
   grades: ['Spadki KA', 'route'],
+  network: ['Sieć KA', 'route'],
   pump: ['Pompa i energia', 'pump'],
   flows: ['Bilans powietrza', 'r'],
   ducts: ['Kanały', 'route'],
@@ -19,7 +20,7 @@ const names = {
 };
 const byBranch = {
   e: ['plan', 'list', 'cab', 'tree', 'pv'],
-  h: ['plan', 'hydro', 'grades', 'heat', 'ozc', 'sizing', 'pump'],
+  h: ['plan', 'hydro', 'grades', 'network', 'heat', 'ozc', 'sizing', 'pump'],
   r: ['plan', 'flows', 'ducts'],
 };
 const targetSection = {
@@ -34,6 +35,7 @@ const targetSection = {
   ozc: 'energy',
   sizing: 'energy',
   grades: 'energy',
+  network: 'energy',
   flows: 'vent',
   ducts: 'vent',
   hybrid: 'hybrid',
@@ -117,6 +119,7 @@ function navigate(view) {
   } else if (chosen === 'electric') Elec.render(view);
   else if (view === 'ozc') Rooms.render($(chosen));
   else if (view === 'sizing') Sizing.render($(chosen));
+  else if (view === 'network') NetworkView.render($(chosen));
   else if (view === 'grades') DrainView.render($(chosen));
   else if (chosen === 'energy') Energy.render($(chosen), view);
   else if (chosen === 'vent') Vent.render($(chosen), view);

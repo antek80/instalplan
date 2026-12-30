@@ -51,7 +51,10 @@ const Backup = (() => {
       const payload = {
         format: 'INSTALPLAN',
         version:
-          p.ozc || p.sizing || [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
+          p.ozc ||
+          p.sizing ||
+          p.sewer ||
+          [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
             ? 3
             : p.floors?.length
               ? 2

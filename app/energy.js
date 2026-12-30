@@ -693,7 +693,9 @@ const Energy = (() => {
           dec(d.target, 3) +
           ' kW · moc pompy ' +
           dec(d.capacity, 3) +
-          ' kW. Sprawdź wartości roczne i SPF dla nowego modelu.',
+          ' kW.' +
+          (d.water ? ' CWU przy W55 · wymagane ' + dec(d.water.power, 3) + ' kW, dostępne ' + dec(d.hot, 3) + ' kW.' : '') +
+          ' Sprawdź wartości roczne i SPF dla nowego modelu.',
       );
     }
     if (p.loadSource === 'house') return House.pumpNote(current, p, note);

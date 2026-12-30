@@ -66,8 +66,17 @@ const Scene = (() => {
           const color = b === 'h' ? FloorUI.hydroColor(z) : tone(b, z.t),
             h = Levels.zOf(z);
           if (z.path) {
-            const path = z.path.map(([x, y]) => point(world(i, x, y, h)));
-            for (let j = 1; j < path.length; j++) add(path[j - 1], path[j], color, 3.8, z.t === 'CW');
+            const profile = z.t === 'KA' && z.inverts ? Drain.check(z, f.ratio) : null;
+            const altitude = (j) => (profile?.z ? profile.z.at(j) / 100 : h);
+            const path = z.path.map(([x, y], j) => point(world(i, x, y, altitude(j))));
+            for (let j = 1; j < path.length; j++)
+              add(
+                path[j - 1],
+                path[j],
+                profile?.segments[j - 1]?.issue && profile.ready ? '#c03a21' : color,
+                3.8,
+                z.t === 'CW',
+              );
             for (const at of [z.path[0], z.path.at(-1)]) {
               const m = f.layers[b].find(
                 (m) =>
@@ -77,8 +86,9 @@ const Scene = (() => {
                   show(b, m) &&
                   (b !== 'h' || Levels.network(m) === Levels.network(z)),
               );
-              if (m && Levels.zOf(m) !== h)
-                add(point(world(i, ...at, h)), point(world(i, ...at, Levels.zOf(m))), color, 2.6);
+              const endZ = altitude(at === z.path[0] ? 0 : -1);
+              if (m && Levels.zOf(m) !== endZ)
+                add(point(world(i, ...at, endZ)), point(world(i, ...at, Levels.zOf(m))), color, 2.6);
             }
           } else if (pointsVisible) {
             const v = point(world(i, z.x, z.y, h)),

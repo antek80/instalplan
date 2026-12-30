@@ -113,7 +113,16 @@ const ProjectData = (() => {
         if (x.path) ok(array(x.path, 10000) && x.path.length >= 2 && x.path.every(xy));
         else ok(xy([x.x, x.y]));
         for (const [field, value] of Object.entries(x)) {
-          if (field !== 'path') ok(simple(value));
+          if (field === 'inverts') {
+            ok(
+              b === 'h' &&
+                x.t === 'KA' &&
+                x.path &&
+                array(value, 10000) &&
+                value.length === x.path.length &&
+                value.every((v) => isText(v, 32)),
+            );
+          } else if (field !== 'path') ok(simple(value));
           if (['cid', 'from', 'to'].includes(field)) ok(!value || isId(value));
         }
         if (x.z != null) ok(finite(x.z, -1000, 10000));
@@ -184,6 +193,56 @@ const ProjectData = (() => {
           ok(Object.values(point).every(simple));
         }
       }
+    }
+    if (p.ozc != null) {
+      const s = p.ozc;
+      ok(
+        obj(s) &&
+          simple(s.outside) &&
+          simple(s.recovery) &&
+          array(s.targets, 20) &&
+          s.targets.every(simple) &&
+          array(s.rooms, 300),
+      );
+      const ids = new Set();
+      for (const a of s.rooms) {
+        ok(obj(a) && isText(a.name, 100) && isText(a.id, 50) && /^[a-z0-9]+$/i.test(a.id) && !ids.has(a.id));
+        ids.add(a.id);
+        ok(Number.isInteger(a.level) && a.level >= 0 && a.level <= (p.floors?.length || 0));
+        ok(Object.entries(a).every(([k, v]) => k === 'parts' || simple(v)));
+        ok(
+          array(a.parts, 250) &&
+            a.parts.every(
+              (x) =>
+                obj(x) &&
+                Object.values(x).every(simple) &&
+                [
+                  'wall',
+                  'door',
+                  'window',
+                  'roof',
+                  'floor',
+                  'ground',
+                  'zone',
+                  'inside',
+                  'point',
+                  'bridge',
+                ].includes(x.kind),
+            ),
+        );
+      }
+    }
+    if (p.sizing != null) {
+      const d = p.sizing;
+      ok(
+        obj(d) &&
+          ['rooms', 'house', 'heat', 'direct'].includes(d.source) &&
+          Object.entries(d).every(([k, v]) => k === 'own' || simple(v)),
+      );
+      ok(
+        array(d.own, 100) &&
+          d.own.every((m) => obj(m) && isText(m.name, 100) && Object.values(m).every(simple)),
+      );
     }
     if (p.house != null) ok(obj(p.house) && Object.values(p.house).every(simple));
     if (p.level != null) ok(Number.isInteger(p.level) && finite(p.level, 0, 19));

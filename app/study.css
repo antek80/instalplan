@@ -1,0 +1,235 @@
+#energy .st {
+  --en-accent: #00756b;
+  --en-wash: #e5f6f1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+#energy .st .en-heading {
+  margin-bottom: 0;
+}
+#energy .st .en-box {
+  height: auto;
+  min-width: 0;
+}
+.st-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.st-cols > * {
+  min-width: 0;
+}
+.st-stack {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+}
+#energy .st .en-field {
+  margin: 10px 0 0;
+}
+#energy .st .en-control input {
+  min-width: 0;
+}
+.st-flag {
+  border-radius: 8px;
+  line-height: 1.55;
+  background: #fff2e4;
+  color: #92401b;
+  font-size: 14px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.st-flag.good {
+  background: #e2f5ee;
+  color: #006658;
+}
+.st-good {
+  color: #006854;
+  font-weight: 700;
+}
+.st-bad {
+  color: #ac4024;
+}
+.st h4 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  color: #0b665a;
+}
+.st-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-radius: 10px;
+  background: #114b61;
+  color: white;
+  margin: 14px 0 8px;
+  padding: 18px;
+  font-size: 15px;
+}
+.st-hero strong {
+  font-size: clamp(22px, 2.1vw, 30px);
+  letter-spacing: -0.4px;
+}
+.st-part {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding: 10px 0;
+}
+.st-part b {
+  font-size: 14px;
+}
+.st-part b span {
+  color: #046758;
+  margin-left: 12px;
+}
+.st-actions,
+.st-between {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.st-actions {
+  margin-top: 12px;
+}
+.st-between {
+  justify-content: space-between;
+}
+.st .btn.sm {
+  min-height: 36px;
+  font-size: 13px;
+  white-space: normal;
+}
+.st [data-study^='drop'],
+.st [data-study^='remove'] {
+  color: #a84427;
+}
+.st-room {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+.st-room small {
+  display: block;
+  color: var(--sub);
+  margin-top: 5px;
+  font-weight: 500;
+}
+.st-room[aria-pressed='true'],
+.st-room:hover {
+  background: #edf9f5;
+  border-color: #228576;
+}
+.st-scroll {
+  overflow: auto;
+  margin-top: 14px;
+}
+.st-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.st-scroll th {
+  color: #345665;
+  background: #edf4f6;
+  font-weight: 700;
+}
+.st-scroll th,
+.st-scroll td {
+  padding: 10px 9px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.st-scroll tr:last-child td {
+  border-bottom: 0;
+}
+.st-scroll tr:has(.st-good) {
+  background: #effaf6;
+}
+.st-chart {
+  width: 100%;
+  margin-top: 12px;
+  display: block;
+  background: #f4f8fa;
+  border-radius: 9px;
+  font: 600 14px system-ui;
+}
+.st-chart text:not([fill]) {
+  fill: #21445a;
+}
+@media (min-width: 1000px) {
+  #workspace #eNav[data-b='h'] button {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 900px) {
+  .st-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  }
+}
+@media (max-width: 550px) {
+  #energy .st-grid > .en-field:has(select) {
+    grid-column: 1/-1;
+  }
+}
+@media print {
+  .st .btn,
+  .st-actions,
+  .st-editor,
+  #roomList {
+    display: none !important;
+  }
+  .st-cols {
+    display: block;
+  }
+  .st-scroll {
+    overflow: visible;
+  }
+  .st-scroll table {
+    font-size: 8pt;
+  }
+  .st-scroll th,
+  .st-scroll td {
+    padding: 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .st-hero {
+    break-inside: avoid;
+  }
+  #energy .st {
+    display: block;
+  }
+  #energy .st .en-box {
+    margin-bottom: 8px;
+    break-inside: auto;
+  }
+  .st-scroll tr {
+    break-inside: avoid;
+  }
+}

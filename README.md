@@ -21,7 +21,7 @@ Edytor instalacji domowych po polsku. Na rzutach kolejnych kondygnacji rozplanuj
 - Wybierz **Dodaj piętro**. Wczytaj obraz lub stronę PDF i ustaw skalę na każdym rzucie. Pusty arkusz przejmuje wymiary i skalę bieżącego. W **Ustawieniach piętra** sprawdź wysokość pomieszczeń i grubość stropu. Początkowe wartości wynoszą 2,7 m i 0,3 m.
 - W **Nałóż** wybierz inne piętro lub wszystkie pozostałe. Podkłady powinny być jednakowo obrócone. Kliknij **Wyrównaj** na każdym z nich i wskaż ten sam narożnik. Edytujesz tylko bieżący rzut.
 - Zaznacz punkt hydrauliczny i wybierz **Połącz z piętrem**. Wybierz przewód i punkt docelowy albo utwórz nowy w tym samym miejscu. Wycena obejmuje wszystkie kondygnacje. Dla skalibrowanych rzutów długość połączenia to różnica poziomów punktów plus proste przesunięcie poziome. Nie doliczaj ponownie tych odcinków jako długości poza rzutem.
-- **Widok 3D** pokazuje rzuty, trasy i piony. Przeciągnij, aby obrócić model. W trybie **Wybierz** kliknij punkt i podaj wysokość w cm od posadzki. Puste pole oznacza 0 cm. Rozsunięcie pięter zmienia tylko obraz. Podejścia między trasą a punktem na tej samej kondygnacji są poglądowe. Uwzględnij ich długości osobno. Widok nie sprawdza spadków ani kolizji.
+- **Widok 3D** pokazuje rzuty, trasy i piony. Przeciągnij, aby obrócić model. W trybie **Wybierz** kliknij punkt i podaj wysokość w cm od posadzki. Puste pole oznacza 0 cm. Rozsunięcie pięter zmienia tylko obraz. Podejścia między trasą a punktem na tej samej kondygnacji są poglądowe. Uwzględnij ich długości osobno. Do kontroli profilu służy zakładka **Spadki KA**. Widok 3D nie sprawdza kolizji.
 - Rysunek PDF i wykaz punktów odpowiadają bieżącemu rzutowi oraz widocznym instalacjom. Zestawienie materiałów obejmuje cały projekt. Wielopiętrowe kopie wymagają InstalPlanu 1.1 lub nowszego.
 
 ![Podgląd 3D instalacji na dwóch kondygnacjach](docs/pietra.png)
@@ -34,13 +34,34 @@ Bilans zakłada jedną strefę cieplną. Odlicza odzysk ciepła wyłącznie od s
 
 W **Ciepła woda użytkowa** wpisz podstawowe zużycie na osobę bez kąpieli w wannie. Liczbę kąpieli na tydzień podaj dla całego domu. Sugestię 200 l bez wanny albo 300 l z wanną możesz zastąpić własną wartością. Energia CWU nie uwzględnia strat zbiornika i cyrkulacji. Wynik wymaga sprawdzenia szczytowego poboru i czasu ponownego nagrzania. Wzory i źródła są pod formularzem.
 
+## OZC pomieszczeń
+
+1. W **Hydraulika → OZC** podaj temperaturę projektową powietrza zewnętrznego, zimową sprawność odzysku i docelową powierzchnię ogrzewaną każdego piętra. Wartości startowe są kopiowane z formularza domu. Późniejsze zmiany tych formularzy są niezależne. Pusta wysokość pokoju korzysta z bieżącej wysokości jego piętra.
+2. Dodaj pokoje. Wprowadź temperatury, metraż i dane wentylacji. Przy ciągłym ogrzewaniu pozostaw 0 W/m² dogrzewania. Dla wentylacji naturalnej liczy się większy ze strumieni minimum higienicznego i infiltracji. Dla mechanicznej odzysk działa tylko na wentylację. Możesz wprowadzić obliczoną infiltrację lub skorzystać z wariantu z n50, osłonięciem i współczynnikiem wysokości.
+3. Wpisz pola netto przegród i współczynniki U. Dla gruntu podaj U efektywne po korektach do zewnętrznej różnicy temperatur. Dla stref nieogrzewanych wpisz temperaturę projektową. Dodaj mostki liniowe i punktowe. Nie dubluj mostków w skorygowanym U.
+4. Przegrodę wspólną wpisz w jednym pokoju i wskaż drugi pokój. Strumienie między pokojami znoszą się w sumie budynku. Sprawdź zgodność powierzchni pięter. **Pobierz CSV** eksportuje bilans i dane składowe. **Dobierz pompę** przenosi wynik do porównania urządzeń.
+
+To szczegółowy bilans stacjonarny. Wymaga sprawdzonych danych wejściowych i nie stanowi pełnej implementacji [PN-EN 12831-1](https://sklep.pkn.pl/pn-en-12831-1-2017-08e.html). Aplikacja nie wyznacza automatycznie klimatu, korekt wymiany przez grunt, współczynników mostków ani rozdziału powietrza. Zakłada równoczesne dogrzewanie pomieszczeń. Wariant n50 jest oparty na [materiale dydaktycznym Politechniki Wrocławskiej dotyczącym wydania z 2006 r.](https://wis.pwr.edu.pl/d/TGBUXFA1dbQ1kAERqX08TEEYEUXJuCx8NBzFDHUQDAz0GFUB4SBs_RQpZEHpSVwFPFh5Rcm4dAUBFZxFuDxNYd1IDTzY/cw_2_straty_ciepla_9.pdf).
+
+## Dobór pompy
+
+Wybierz OZC pomieszczeń, jeden z bilansów domu lub wprowadź gotową moc i temperaturę z projektu. Sprawdź W35 lub W55, liczbę faz, ewentualny zapas i dodatkową moc. CWU uwzględnij zgodnie z projektem. Aplikacja wybiera najmniejszą dostępną moc wystarczającą w punkcie projektowym. Remis rozstrzyga wyższy COP.
+
+Dane ośmiu modeli pochodzą z tabel HC i COP w [katalogu Panasonic Aquarea 2022–2023](https://www.panasonicproclub.com/uploads/LT/catalogues/Aquarea_2022-2023_EN.pdf#page=57). Obliczenia działają offline. Między −20, −15, −7, +2 i +7 °C stosowana jest interpolacja liniowa, poza tym zakresem katalog nie daje rekomendacji. Własny model bierze udział wyłącznie w podanym punkcie pracy. **Zastosuj w projekcie** zastępuje nazwę i punkty pompy. Zweryfikuj SPF, obliczenia roczne oraz wycenę. Dobór nie rozstrzyga o minimalnej modulacji, odszranianiu, mocy elektrycznej przyłącza ani dostępności urządzenia.
+
+## Spadki kanalizacji
+
+Na skalibrowanym rzucie zaznacz trasę KA i kliknij **Sprawdź spadek**. Ustaw kierunek od przyboru do odpływu i wybierz kryterium projektu. Dla odpowiednich podejść możesz użyć minimów z [tabeli 6 katalogu Wavin](https://mediahub.wavin.com/asset/1d07e17b-5b6a-484a-8c17-18cdbd91c5cc/Systemy-kanalizacji-wewnetrznej-Katalog-produktow.pdf#page=18). Wartości dla podejść nie są uniwersalnymi kryteriami wszystkich przewodów.
+
+Podaj rzędne dna, niezależne od wysokości montażu przyboru. Wpisz pomiary także w załamaniach. Puste rzędne pośrednie są interpolowane po długości. Kontrola liczy spadek każdego odcinka w zadanym kierunku. Wykres ma powiększoną skalę pionową. Trasy z profilem są widoczne w 3D. Piony, połączenia osobnych tras, przepustowość i dobór średnic wymagają odrębnego sprawdzenia.
+
 ## Gdzie są moje projekty?
 
 Automatyczny zapis korzysta z IndexedDB w bieżącym profilu przeglądarki. Aplikacja nie ma kont, telemetrii ani serwera projektów. Połączenie z internetem jest potrzebne do otwarcia wersji online i odnośników do źródeł.
 
 - Pobieraj kopie `.instalplan` przed czyszczeniem danych, zmianą adresu, pliku aplikacji, urządzenia lub przeglądarki. Tryb prywatny może usunąć dane po zamknięciu okna.
 - Plik projektu zawiera podkłady wszystkich kondygnacji i wycenę, w tym wpisane dane klienta. Nie jest szyfrowany. Do poufnych projektów używaj pobranej wersji na własnym urządzeniu i przechowuj kopie w chronionym miejscu.
-- **Otwórz kopię** importuje osobny projekt, również z pliku `.hydrotech` w wersji 1. Po imporcie sprawdź pozycje wyceny i parametry pompy. Model, moc i COP wprowadza się ręcznie z karty urządzenia dla każdej pary temperatur.
+- Projekty z OZC, doborem pompy lub profilami KA wymagają wersji 1.2 lub nowszej (format kopii 3). **Otwórz kopię** importuje osobny projekt, również z pliku `.hydrotech` w wersji 1. Po imporcie sprawdź pozycje wyceny i parametry pompy. Ręczne dane pompy sprawdź z kartą urządzenia dla każdej pary temperatur.
 - Edytuj dany projekt w jednej karcie. Jeśli inna karta zapisała zmiany, pobierz osobną kopię przed odświeżeniem.
 
 Obliczenia, schematy oraz wyceny są wstępne. Przed zakupem materiałów lub wykonaniem instalacji zweryfikuj wyniki z projektantem.

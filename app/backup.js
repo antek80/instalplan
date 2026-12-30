@@ -50,7 +50,12 @@ const Backup = (() => {
       validate(p);
       const payload = {
         format: 'INSTALPLAN',
-        version: p.floors?.length ? 2 : 1,
+        version:
+          p.ozc || p.sizing || [p, ...(p.floors || [])].some((level) => level.layers.h.some((x) => x.inverts))
+            ? 3
+            : p.floors?.length
+              ? 2
+              : 1,
         floorImages: Object.fromEntries(
           await Promise.all(Object.entries(files).map(async ([key, file]) => [key, await blobData(file)])),
         ),
@@ -89,19 +94,20 @@ const Backup = (() => {
   }
   async function parse(text) {
     const payload = JSON.parse(text);
+    const v3 = payload?.format === 'INSTALPLAN' && payload?.version === 3;
     const multi = payload?.format === 'INSTALPLAN' && payload?.version === 2;
-    ok(multi || (['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1));
+    ok(v3 || multi || (['INSTALPLAN', 'HYDROTECH'].includes(payload?.format) && payload?.version === 1));
     const p = validate(payload.project);
-    ok(multi === !!p.floors?.length);
+    ok(v3 || multi === !!p.floors?.length);
     if (payload.underlay) p.file = await decodeImage(payload.underlay, p);
-    else if (!multi) ok(p.w === 1240 && p.h === 890);
-    if (multi) {
+    else if (!p.floors?.length) ok(p.w === 1240 && p.h === 890);
+    if (multi || v3) {
       p.floorFiles = {};
       ok(
         payload.floorImages && typeof payload.floorImages === 'object' && !Array.isArray(payload.floorImages),
       );
       for (const [key, uri] of Object.entries(payload.floorImages)) {
-        const frame = p.floors.find((f) => String(f.level) === key);
+        const frame = p.floors?.find((f) => String(f.level) === key);
         ok(frame);
         p.floorFiles[key] = await decodeImage(uri, frame);
       }

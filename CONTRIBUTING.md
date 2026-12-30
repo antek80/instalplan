@@ -9,6 +9,7 @@ Zgłoszenia i propozycje zmian przyjmujemy przez GitHub Issues i pull requesty. 
 - `app/levels.js` obsługuje kondygnacje i piony, `floor-ui.js` filtruje instalacje, a `scene.js` przelicza współrzędne na podgląd 3D. Wysokości elementów są w cm, wymiary kondygnacji w m.
 - `app/project-data.js` sprawdza strukturę projektu. `storage.js` odpowiada za IndexedDB, a `backup.js` za kopie plikowe.
 - `app/energy.js`, `heat.js`, `house.js`, `vent.js` i `ecalc.js` zawierają obliczenia. Do zmian wzorów dodaj test wartości granicznych i opisz jednostki.
+- `app/design.js` i `drain.js` zawierają obliczenia pomieszczeń, dobór pompy i kontrolę spadków. Widoki znajdują się w `rooms.js`, `sizing.js` i `drain-view.js`.
 - `app/quote.js`, `plan-tables.js`, `planpdf.js` i `reports.js` przygotowują wyceny oraz eksporty.
 
 ## Przed wysłaniem zmian
@@ -20,7 +21,7 @@ Zgłoszenia i propozycje zmian przyjmujemy przez GitHub Issues i pull requesty. 
 
 ## Opcjonalny test w Chrome
 
-Test używa odizolowanego profilu Chrome i fikcyjnego projektu. Sprawdza edycję i skalę, zapis lokalny, eksport PDF i CSV, import, wąski ekran, konflikt w dwóch kartach i archiwizację. Drugi scenariusz sprawdza warstwy hydrauliki, piony, trzy rzuty, widok 3D i przenoszenie bilansu domu do kalkulatora pompy. Pliki wynikowe trafiają do ignorowanego katalogu `test-results/`.
+Test używa odizolowanego profilu Chrome i fikcyjnego projektu. Sprawdza edycję i skalę, zapis lokalny, eksport PDF i CSV, import, wąski ekran, konflikt w dwóch kartach i archiwizację. Drugi scenariusz sprawdza warstwy hydrauliki, piony, trzy rzuty, widok 3D i przenoszenie bilansu domu do kalkulatora pompy. Trzeci obejmuje OZC, dobór katalogowy i własny, profil kanalizacji i kopie w formacie 3. Pliki wynikowe trafiają do ignorowanego katalogu `test-results/`.
 
 Przy zainstalowanym Google Chrome uruchom w katalogu repozytorium
 
@@ -29,6 +30,7 @@ npm install --no-save --package-lock=false playwright-core@1.66.1
 npm run build
 node tests/browser.cjs
 node tests/building.cjs
+node tests/design.cjs
 ```
 
 ## Publikacja

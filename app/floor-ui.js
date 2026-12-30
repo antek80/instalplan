@@ -230,6 +230,8 @@ const FloorUI = (() => {
       .join('');
   }
   function pointForm(b, z) {
+    if (z.t === 'KA' && z.inverts && Drain.check(z, current.ratio).z)
+      return '<p class="note sp8">Wysokość trasy w 3D wynika z profilu dna.</p>';
     const select =
       b === 'h' && !z.path
         ? '<label class="formlabel">Instalacja<select id="editSystem">' +

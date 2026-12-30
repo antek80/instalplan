@@ -419,7 +419,8 @@ const House = (() => {
               : '') +
             (ready && validEmitter
               ? '<div class="en-actions">' +
-                act('sendHeat', 'Przenieś CO do pompy', 'en-main') +
+                act('autoSize', 'Dobierz pompę', 'en-main') +
+                act('sendHeat', 'Przenieś CO do pompy', 'en-quiet') +
                 (w.annual !== null && w.annual <= 1e7
                   ? act('sendBoth', 'Przenieś CO i CWU', 'en-quiet')
                   : '') +
@@ -497,6 +498,12 @@ const House = (() => {
     el.onclick = (e) => {
       const action = e.target.closest('button[data-en-do]')?.dataset.enDo;
       if (!action || p !== current) return;
+      if (action === 'autoSize') {
+        p.sizing = { ...(p.sizing || Design.pumpDefaults(p)), source: 'house', supply: s.supply };
+        persist();
+        navigate('sizing');
+        return;
+      }
       if (action === 'manual') {
         p.heatMode = 'manual';
         persist();

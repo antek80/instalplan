@@ -515,6 +515,7 @@ function paint() {
           segment('white', 9) +
           segment(c, 5.4, '', dashed(t) ? 'stroke-dasharray="' + 14 * factor + ' ' + 9 * factor + '"' : '') +
           segment('transparent', 23) +
+          (t === 'KA' && item.inverts ? Drain.overlay(item, current.ratio, factor) : '') +
           '</g>';
         continue;
       }
@@ -808,6 +809,16 @@ function renderPanel() {
     };
     PointEdit.bind($('editItem'), item, b);
     FloorUI.bind(b, item);
+    if (b === 'h' && item.t === 'KA' && item.path) {
+      const grade = document.createElement('div');
+      grade.className = 'piping';
+      grade.innerHTML =
+        '<b>' +
+        safe(Drain.caption(item, current.ratio)) +
+        '</b><br><button type="button" id="checkGrade">Sprawdź spadek →</button>';
+      inspect.append(grade);
+      $('checkGrade').onclick = () => navigate('grades');
+    }
   } else {
     $('panelPin').onclick = () => prepare('marker');
     $('panelLine').onclick = () => prepare('line');

@@ -67,7 +67,7 @@ const PlanTables = (() => {
           z.cid || '—',
           parts([
             parameters(b, z),
-            z.z != null && 'H = ' + dec(z.z) + ' cm',
+            z.t === 'KA' && z.inverts ? Drain.caption(z, p.ratio) : z.z != null && 'H = ' + dec(z.z) + ' cm',
             ...(p.risers || [])
               .filter((l) => b === 'h' && (l.from === z.id || l.to === z.id))
               .map((l) => l.type + ' ↕ ' + (l.to === z.id ? l.from : l.to)),

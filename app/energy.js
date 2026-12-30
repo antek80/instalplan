@@ -252,6 +252,9 @@ const Energy = (() => {
     if (scoped('h') && model) {
       rows.push({
         id: 'energy-pump-' + model,
+        ...(current.energy.pump.loadSource === 'design' && Design.stale(current, current.energy.pump)
+          ? { problem: 'Dobór pompy jest nieaktualny. Ponownie zastosuj model lub wybierz go ręcznie.' }
+          : {}),
         label: 'Pompa ciepła · ' + model,
         unit: 'kpl.',
         qty: 1,
@@ -569,6 +572,25 @@ const Energy = (() => {
   }
   function pumpResult(p) {
     const x = pumpCalc(p);
+    if (
+      (x.output === null || x.cop === null) &&
+      p.loadSource === 'design' &&
+      !p.air &&
+      p.selection &&
+      !Design.stale(current, p)
+    ) {
+      const d = Design.selected(current).design;
+      return card(
+        'Punkt projektowy · A' + dec(d.outside) + ' / W' + safe(d.supply),
+        safe(d.name),
+        line('Moc pompy', val(d.capacity, 'kW', 3)) +
+          line('COP', val(d.cop, '', 3)) +
+          line('Wymagana moc', val(d.target, 'kW', 3)) +
+          line('Nadwyżka', val(d.capacity - d.target, 'kW', 3)) +
+          note('Masz dane dla jednego punktu pracy. Pozostałe wartości możesz uzupełnić z karty producenta.'),
+        'en-output',
+      );
+    }
     if (x.output === null || x.cop === null)
       return card(
         'Punkt pracy',
@@ -653,6 +675,27 @@ const Energy = (() => {
     );
   }
   function originNote(p) {
+    if (p.loadSource === 'design') {
+      if (Design.stale(current, p))
+        return note(
+          'Dane doboru zmieniły się. Przelicz model w zakładce „Dobór pompy” przed użyciem wyceny.',
+          true,
+        );
+      const { design: d } = Design.selected(current);
+      return note(
+        'Dobór dla ' +
+          dec(d.outside) +
+          ' °C / W' +
+          safe(d.supply) +
+          ' · obciążenie ' +
+          dec(d.kw, 3) +
+          ' kW · cel ' +
+          dec(d.target, 3) +
+          ' kW · moc pompy ' +
+          dec(d.capacity, 3) +
+          ' kW. Sprawdź wartości roczne i SPF dla nowego modelu.',
+      );
+    }
     if (p.loadSource === 'house') return House.pumpNote(current, p, note);
     if (p.loadSource !== 'estimate') return '';
     return Heat.stale(Heat.state(current), p)
@@ -698,6 +741,7 @@ const Energy = (() => {
       '<div data-origin>' +
       originNote(p) +
       '</div><div class="en-actions">' +
+      act('sizing', 'Dobierz pompę', 'en-main') +
       act('heat', 'Oblicz straty ciepła domu', 'en-quiet') +
       '</div>';
     const yearly =
@@ -927,6 +971,13 @@ const Energy = (() => {
       const input = e.target,
         key = input.dataset.enK;
       if (current !== project || input.tagName !== 'INPUT') return;
+      if (view === 'pump' && p.loadSource === 'design' && ['model', 'output', 'cop', 'load'].includes(key)) {
+        p.loadSource = 'manual';
+        el.querySelector('[data-origin]').innerHTML = note(
+          'Zmieniono dane ręcznie. Sprawdź zgodność z doborem i wyceną.',
+          true,
+        );
+      }
       if (view === 'pump' && key === 'model') {
         p.preview = input.value;
         update('model', modelSummary(p));
@@ -984,7 +1035,7 @@ const Energy = (() => {
     el.onclick = (e) => {
       const action = e.target.closest('button[data-en-do]')?.dataset.enDo;
       if (!action || current !== project) return;
-      if (action === 'heat' || action === 'pv' || action === 'pump') {
+      if (action === 'sizing' || action === 'heat' || action === 'pv' || action === 'pump') {
         navigate(action);
         return;
       }

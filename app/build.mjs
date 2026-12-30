@@ -22,6 +22,7 @@ const css = [
   'storage',
   'plan-touch',
   'building',
+  'study',
 ]
   .map((n) => '\n/* ' + n + ' */\n' + txt(n + '.css'))
   .join('\n');
@@ -40,6 +41,12 @@ const mod = [
   'backup',
   'heat',
   'house',
+  'design',
+  'drain',
+  'study',
+  'rooms',
+  'sizing',
+  'drain-view',
   'energy',
   'vent',
   'reports',

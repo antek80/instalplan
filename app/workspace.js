@@ -8,6 +8,9 @@ const names = {
   pv: ['Fotowoltaika', 'sun'],
   hydro: ['Przepływ w rurach', 'h'],
   heat: ['Straty ciepła', 'plot'],
+  ozc: ['OZC', 'plot'],
+  sizing: ['Dobór pompy', 'pump'],
+  grades: ['Spadki KA', 'route'],
   pump: ['Pompa i energia', 'pump'],
   flows: ['Bilans powietrza', 'r'],
   ducts: ['Kanały', 'route'],
@@ -16,7 +19,7 @@ const names = {
 };
 const byBranch = {
   e: ['plan', 'list', 'cab', 'tree', 'pv'],
-  h: ['plan', 'hydro', 'heat', 'pump'],
+  h: ['plan', 'hydro', 'grades', 'heat', 'ozc', 'sizing', 'pump'],
   r: ['plan', 'flows', 'ducts'],
 };
 const targetSection = {
@@ -28,6 +31,9 @@ const targetSection = {
   hydro: 'energy',
   heat: 'energy',
   pump: 'energy',
+  ozc: 'energy',
+  sizing: 'energy',
+  grades: 'energy',
   flows: 'vent',
   ducts: 'vent',
   hybrid: 'hybrid',
@@ -109,6 +115,9 @@ function navigate(view) {
     renderPanel();
     fit();
   } else if (chosen === 'electric') Elec.render(view);
+  else if (view === 'ozc') Rooms.render($(chosen));
+  else if (view === 'sizing') Sizing.render($(chosen));
+  else if (view === 'grades') DrainView.render($(chosen));
   else if (chosen === 'energy') Energy.render($(chosen), view);
   else if (chosen === 'vent') Vent.render($(chosen), view);
   else if (chosen === 'hybrid') Hybrid.render($(chosen));

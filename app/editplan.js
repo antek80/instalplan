@@ -49,6 +49,7 @@ const EditPlan = (() => {
           return notify('Sąsiednie wierzchołki nie mogą się pokrywać.');
         remember();
         r.path = copy.path;
+        if (r.inverts) r.inverts.splice(target.i, 1);
         refresh();
         notify('Usunięto załamanie trasy ' + focusId);
       };
@@ -129,6 +130,7 @@ const EditPlan = (() => {
       if (!Geometry.reshape(copy, i, add, pt)) return notify('Wskaż miejsce poza sąsiednim wierzchołkiem.');
       remember();
       item.path = copy.path;
+      if (add && item.inverts) item.inverts.splice(i, 0, '');
     } else {
       const copy = structuredClone(list());
       if (
